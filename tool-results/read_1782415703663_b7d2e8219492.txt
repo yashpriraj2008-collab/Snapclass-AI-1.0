@@ -1,0 +1,721 @@
+     1→/**
+     2→ * SnapClass AI 2.0 — Mock data for all dashboards
+     3→ * Realistic, typed, multi-tenant. No network calls.
+     4→ */
+     5→
+     6→// ──────────────────────────────────────────────────────────────
+     7→// Types
+     8→// ──────────────────────────────────────────────────────────────
+     9→export interface Metric {
+    10→  label: string;
+    11→  value: number;
+    12→  prefix?: string;
+    13→  suffix?: string;
+    14→  delta: number; // percent change
+    15→  trend: "up" | "down" | "flat";
+    16→  spark: number[];
+    17→}
+    18→
+    19→export interface Institute {
+    20→  id: string;
+    21→  name: string;
+    22→  city: string;
+    23→  plan: "Starter" | "Growth" | "Scale" | "Enterprise";
+    24→  status: "active" | "trial" | "past_due" | "churned";
+    25→  students: number;
+    26→  teachers: number;
+    27→  mrr: number;
+    28→  joinedDays: number;
+    29→  logoColor: string;
+    30→}
+    31→
+    32→export interface Teacher {
+    33→  id: string;
+    34→  name: string;
+    35→  email: string;
+    36→  subjects: string[];
+    37→  classes: string[];
+    38→  students: number;
+    39→  attendanceRate: number;
+    40→  status: "active" | "invited" | "paused";
+    41→  avatarColor: string;
+    42→}
+    43→
+    44→export interface Student {
+    45→  id: string;
+    46→  rollNo: string;
+    47→  name: string;
+    48→  email: string;
+    49→  className: string;
+    50→  attendanceRate: number;
+    51→  performance: number;
+    52→  status: "active" | "at_risk" | "excellent";
+    53→  avatarColor: string;
+    54→}
+    55→
+    56→export interface ClassRow {
+    57→  id: string;
+    58→  name: string;
+    59→  grade: string;
+    60→  students: number;
+    61→  classTeacher: string;
+    62→  avgAttendance: number;
+    63→}
+    64→
+    65→export interface Subject {
+    66→  id: string;
+    67→  name: string;
+    68→  teacher: string;
+    69→  classes: number;
+    70→  avgAttendance: number;
+    71→  color: string;
+    72→}
+    73→
+    74→export interface AttendanceRecord {
+    75→  id: string;
+    76→  studentName: string;
+    77→  rollNo: string;
+    78→  className: string;
+    79→  subject: string;
+    80→  date: string;
+    81→  time: string;
+    82→  status: "present" | "absent" | "late";
+    83→  method: "manual" | "ai";
+    84→  markedBy: string;
+    85→}
+    86→
+    87→export interface ActivityItem {
+    88→  id: string;
+    89→  type: "institute" | "subscription" | "attendance" | "alert" | "user";
+    90→  title: string;
+    91→  description: string;
+    92→  time: string;
+    93→}
+    94→
+    95→// ──────────────────────────────────────────────────────────────
+    96→// Founder Dashboard
+    97→// ──────────────────────────────────────────────────────────────
+    98→export const founderMetrics: Metric[] = [
+    99→  {
+   100→    label: "Total MRR",
+   101→    value: 482000,
+   102→    prefix: "₹",
+   103→    delta: 12.4,
+   104→    trend: "up",
+   105→    spark: [320, 340, 380, 410, 430, 460, 482],
+   106→  },
+   107→  {
+   108→    label: "Active Institutes",
+   109→    value: 142,
+   110→    delta: 8.2,
+   111→    trend: "up",
+   112→    spark: [98, 105, 112, 118, 125, 134, 142],
+   113→  },
+   114→  {
+   115→    label: "Active Users",
+   116→    value: 18420,
+   117→    delta: 15.7,
+   118→    trend: "up",
+   119→    spark: [12, 13, 14, 15, 16, 17, 18.4],
+   120→  },
+   121→  {
+   122→    label: "Churn Rate",
+   123→    value: 2.1,
+   124→    suffix: "%",
+   125→    delta: -0.4,
+   126→    trend: "down",
+   127→    spark: [3.2, 3.0, 2.8, 2.5, 2.3, 2.2, 2.1],
+   128→  },
+   129→];
+   130→
+   131→export const founderGrowth = [
+   132→  { month: "Jan", mrr: 280, institutes: 98, users: 9200 },
+   133→  { month: "Feb", mrr: 305, institutes: 105, users: 11000 },
+   134→  { month: "Mar", mrr: 335, institutes: 112, users: 12500 },
+   135→  { month: "Apr", mrr: 365, institutes: 118, users: 13800 },
+   136→  { month: "May", mrr: 395, institutes: 125, users: 15200 },
+   137→  { month: "Jun", mrr: 432, institutes: 134, users: 16800 },
+   138→  { month: "Jul", mrr: 482, institutes: 142, users: 18420 },
+   139→];
+   140→
+   141→export const subscriptionBreakdown = [
+   142→  { name: "Starter", value: 58, color: "var(--chart-1)" },
+   143→  { name: "Growth", value: 47, color: "var(--chart-2)" },
+   144→  { name: "Scale", value: 28, color: "var(--chart-3)" },
+   145→  { name: "Enterprise", value: 9, color: "var(--chart-5)" },
+   146→];
+   147→
+   148→export const founderInstitutes: Institute[] = [
+   149→  {
+   150→    id: "inst_001",
+   151→    name: "Sunrise Academy",
+   152→    city: "Mumbai",
+   153→    plan: "Growth",
+   154→    status: "active",
+   155→    students: 482,
+   156→    teachers: 28,
+   157→    mrr: 12000,
+   158→    joinedDays: 124,
+   159→    logoColor: "oklch(0.62 0.13 162)",
+   160→  },
+   161→  {
+   162→    id: "inst_002",
+   163→    name: "Bright Coaching Classes",
+   164→    city: "Delhi",
+   165→    plan: "Scale",
+   166→    status: "active",
+   167→    students: 1240,
+   168→    teachers: 64,
+   169→    mrr: 38000,
+   170→    joinedDays: 215,
+   171→    logoColor: "oklch(0.65 0.18 280)",
+   172→  },
+   173→  {
+   174→    id: "inst_003",
+   175→    name: "Future Institute",
+   176→    city: "Pune",
+   177→    plan: "Starter",
+   178→    status: "trial",
+   179→    students: 86,
+   180→    teachers: 8,
+   181→    mrr: 0,
+   182→    joinedDays: 8,
+   183→    logoColor: "oklch(0.75 0.16 75)",
+   184→  },
+   185→  {
+   186→    id: "inst_004",
+   187→    name: "Pinnacle Public School",
+   188→    city: "Bengaluru",
+   189→    plan: "Enterprise",
+   190→    status: "active",
+   191→    students: 2840,
+   192→    teachers: 142,
+   193→    mrr: 96000,
+   194→    joinedDays: 380,
+   195→    logoColor: "oklch(0.58 0.21 25)",
+   196→  },
+   197→  {
+   198→    id: "inst_005",
+   199→    name: "Vidya Mandir Tutorials",
+   200→    city: "Chennai",
+   201→    plan: "Growth",
+   202→    status: "active",
+   203→    students: 320,
+   204→    teachers: 18,
+   205→    mrr: 9500,
+   206→    joinedDays: 78,
+   207→    logoColor: "oklch(0.55 0.13 230)",
+   208→  },
+   209→  {
+   210→    id: "inst_006",
+   211→    name: "Apex Academy",
+   212→    city: "Hyderabad",
+   213→    plan: "Scale",
+   214→    status: "past_due",
+   215→    students: 540,
+   216→    teachers: 32,
+   217→    mrr: 22000,
+   218→    joinedDays: 156,
+   219→    logoColor: "oklch(0.62 0.13 162)",
+   220→  },
+   221→  {
+   222→    id: "inst_007",
+   223→    name: "Bright Minds Coaching",
+   224→    city: "Kolkata",
+   225→    plan: "Starter",
+   226→    status: "active",
+   227→    students: 124,
+   228→    teachers: 10,
+   229→    mrr: 3500,
+   230→    joinedDays: 32,
+   231→    logoColor: "oklch(0.65 0.18 280)",
+   232→  },
+   233→  {
+   234→    id: "inst_008",
+   235→    name: "Modern High School",
+   236→    city: "Jaipur",
+   237→    plan: "Growth",
+   238→    status: "active",
+   239→    students: 680,
+   240→    teachers: 38,
+   241→    mrr: 14500,
+   242→    joinedDays: 92,
+   243→    logoColor: "oklch(0.75 0.16 75)",
+   244→  },
+   245→];
+   246→
+   247→export const founderActivity: ActivityItem[] = [
+   248→  {
+   249→    id: "a1",
+   250→    type: "institute",
+   251→    title: "Future Institute started trial",
+   252→    description: "Pune • Starter plan • 86 students expected",
+   253→    time: "8 min ago",
+   254→  },
+   255→  {
+   256→    id: "a2",
+   257→    type: "subscription",
+   258→    title: "Pinnacle Public School upgraded to Enterprise",
+   259→    description: "+₹58,000 MRR • 2,840 students • 142 teachers",
+   260→    time: "2 hours ago",
+   261→  },
+   262→  {
+   263→    id: "a3",
+   264→    type: "alert",
+   265→    title: "Apex Academy payment overdue 3 days",
+   266→    description: "Scale plan • ₹22,000 MRR at risk • Auto-retry in 24h",
+   267→    time: "5 hours ago",
+   268→  },
+   269→  {
+   270→    id: "a4",
+   271→    type: "user",
+   272→    title: "1,420 new students onboarded this week",
+   273→    description: "Across 12 institutes • Avg time-to-active: 4 min",
+   274→    time: "1 day ago",
+   275→  },
+   276→  {
+   277→    id: "a5",
+   278→    type: "attendance",
+   279→    title: "AI attendance accuracy at 99.2% this week",
+   280→    description: "184,200 faces processed • Avg latency 0.8s",
+   281→    time: "2 days ago",
+   282→  },
+   283→];
+   284→
+   285→export const accessCodes = [
+   286→  { code: "SUNRISE-2024-A7K9", institute: "Sunrise Academy", status: "used", usedBy: "admin@sunrise.edu", usedAt: "2024-03-12" },
+   287→  { code: "BRIGHT-COACH-X2M8", institute: "Bright Coaching Classes", status: "used", usedBy: "pr@brightcoaching.in", usedAt: "2024-01-04" },
+   288→  { code: "FUTURE-INST-Q5R3", institute: "Future Institute", status: "used", usedBy: "admin@futureinst.edu", usedAt: "2024-06-18" },
+   289→  { code: "PINNACLE-SCH-Z9L4", institute: "Pinnacle Public School", status: "used", usedBy: "office@pinnacleschool.org", usedAt: "2023-12-11" },
+   290→  { code: "VIDYA-MAN-N3B7", institute: "Vidya Mandir Tutorials", status: "used", usedBy: "office@vidyamandir.edu", usedAt: "2024-04-22" },
+   291→  { code: "APEX-ACAD-T8W2", institute: "Apex Academy", status: "used", usedBy: "principal@apexacademy.edu", usedAt: "2024-02-14" },
+   292→  { code: "MODERN-HS-K6F1", institute: "Modern High School", status: "used", usedBy: "admin@modernhs.edu", usedAt: "2024-03-25" },
+   293→  { code: "GENESIS-EDU-H4D9", institute: "—", status: "unused", usedBy: "—", usedAt: "—" },
+   294→];
+   295→
+   296→// ──────────────────────────────────────────────────────────────
+   297→// Admin Dashboard
+   298→// ──────────────────────────────────────────────────────────────
+   299→export const adminMetrics: Metric[] = [
+   300→  {
+   301→    label: "Total Students",
+   302→    value: 482,
+   303→    delta: 4.2,
+   304→    trend: "up",
+   305→    spark: [420, 432, 445, 458, 466, 475, 482],
+   306→  },
+   307→  {
+   308→    label: "Total Teachers",
+   309→    value: 28,
+   310→    delta: 0,
+   311→    trend: "flat",
+   312→    spark: [28, 28, 28, 28, 28, 28, 28],
+   313→  },
+   314→  {
+   315→    label: "Avg Attendance",
+   316→    value: 87.4,
+   317→    suffix: "%",
+   318→    delta: 2.1,
+   319→    trend: "up",
+   320→    spark: [82, 83, 84, 85, 86, 86.5, 87.4],
+   321→  },
+   322→  {
+   323→    label: "Active Classes",
+   324→    value: 14,
+   325→    delta: 2,
+   326→    trend: "up",
+   327→    spark: [10, 11, 11, 12, 12, 13, 14],
+   328→  },
+   329→];
+   330→
+   331→export const adminAttendanceTrend = [
+   332→  { day: "Mon", present: 452, absent: 30, rate: 93.8 },
+   333→  { day: "Tue", present: 461, absent: 21, rate: 95.6 },
+   334→  { day: "Wed", present: 448, absent: 34, rate: 92.9 },
+   335→  { day: "Thu", present: 470, absent: 12, rate: 97.5 },
+   336→  { day: "Fri", present: 458, absent: 24, rate: 95.0 },
+   337→  { day: "Sat", present: 412, absent: 70, rate: 85.5 },
+   338→  { day: "Sun", present: 0, absent: 0, rate: 0 },
+   339→];
+   340→
+   341→export const adminClassPerformance = [
+   342→  { class: "12-A", attendance: 94, students: 42 },
+   343→  { class: "12-B", attendance: 91, students: 38 },
+   344→  { class: "11-A", attendance: 88, students: 44 },
+   345→  { class: "11-B", attendance: 85, students: 41 },
+   346→  { class: "10-A", attendance: 92, students: 45 },
+   347→  { class: "10-B", attendance: 79, students: 40 },
+   348→];
+   349→
+   350→export const adminTeachers: Teacher[] = [
+   351→  { id: "t1", name: "Dr. Anil Sharma", email: "anil.sharma@sunrise.edu", subjects: ["Mathematics", "Statistics"], classes: ["12-A", "12-B"], students: 84, attendanceRate: 95, status: "active", avatarColor: "oklch(0.62 0.13 162)" },
+   352→  { id: "t2", name: "Prof. Priya Gupta", email: "priya.gupta@sunrise.edu", subjects: ["Physics"], classes: ["12-A", "11-A"], students: 86, attendanceRate: 93, status: "active", avatarColor: "oklch(0.65 0.18 280)" },
+   353→  { id: "t3", name: "Dr. Rajesh Patel", email: "rajesh.patel@sunrise.edu", subjects: ["Chemistry"], classes: ["12-B", "11-B"], students: 79, attendanceRate: 88, status: "active", avatarColor: "oklch(0.75 0.16 75)" },
+   354→  { id: "t4", name: "Ms. Meera Rao", email: "meera.rao@sunrise.edu", subjects: ["English", "Literature"], classes: ["11-A", "10-A"], students: 89, attendanceRate: 91, status: "active", avatarColor: "oklch(0.58 0.21 25)" },
+   355→  { id: "t5", name: "Mr. Karan Verma", email: "karan.verma@sunrise.edu", subjects: ["Biology"], classes: ["12-A"], students: 42, attendanceRate: 96, status: "active", avatarColor: "oklch(0.55 0.13 230)" },
+   356→  { id: "t6", name: "Ms. Sara Khan", email: "sara.khan@sunrise.edu", subjects: ["Computer Science"], classes: ["11-A", "10-B"], students: 85, attendanceRate: 0, status: "invited", avatarColor: "oklch(0.62 0.13 162)" },
+   357→  { id: "t7", name: "Dr. Vikram Iyer", email: "vikram.iyer@sunrise.edu", subjects: ["Mathematics"], classes: ["10-A", "10-B"], students: 85, attendanceRate: 84, status: "active", avatarColor: "oklch(0.65 0.18 280)" },
+   358→  { id: "t8", name: "Prof. Nisha Joshi", email: "nisha.joshi@sunrise.edu", subjects: ["Hindi", "Sanskrit"], classes: ["11-B"], students: 41, attendanceRate: 0, status: "paused", avatarColor: "oklch(0.75 0.16 75)" },
+   359→];
+   360→
+   361→export const adminStudents: Student[] = [
+   362→  { id: "s1", rollNo: "SC001", name: "Aarav Mehta", email: "aarav.mehta@student.edu", className: "12-A", attendanceRate: 96, performance: 92, status: "excellent", avatarColor: "oklch(0.62 0.13 162)" },
+   363→  { id: "s2", rollNo: "SC002", name: "Diya Sharma", email: "diya.sharma@student.edu", className: "12-A", attendanceRate: 94, performance: 89, status: "excellent", avatarColor: "oklch(0.65 0.18 280)" },
+   364→  { id: "s3", rollNo: "SC003", name: "Vivaan Gupta", email: "vivaan.gupta@student.edu", className: "12-A", attendanceRate: 71, performance: 65, status: "at_risk", avatarColor: "oklch(0.75 0.16 75)" },
+   365→  { id: "s4", rollNo: "SC004", name: "Ananya Patel", email: "ananya.patel@student.edu", className: "12-A", attendanceRate: 88, performance: 84, status: "active", avatarColor: "oklch(0.58 0.21 25)" },
+   366→  { id: "s5", rollNo: "SC005", name: "Arjun Reddy", email: "arjun.reddy@student.edu", className: "12-B", attendanceRate: 91, performance: 87, status: "active", avatarColor: "oklch(0.55 0.13 230)" },
+   367→  { id: "s6", rollNo: "SC006", name: "Ishita Nair", email: "ishita.nair@student.edu", className: "12-B", attendanceRate: 78, performance: 72, status: "at_risk", avatarColor: "oklch(0.62 0.13 162)" },
+   368→  { id: "s7", rollNo: "SC007", name: "Kabir Singh", email: "kabir.singh@student.edu", className: "11-A", attendanceRate: 95, performance: 91, status: "excellent", avatarColor: "oklch(0.65 0.18 280)" },
+   369→  { id: "s8", rollNo: "SC008", name: "Saanvi Desai", email: "saanvi.desai@student.edu", className: "11-A", attendanceRate: 86, performance: 82, status: "active", avatarColor: "oklch(0.75 0.16 75)" },
+   370→  { id: "s9", rollNo: "SC009", name: "Reyansh Kumar", email: "reyansh.kumar@student.edu", className: "10-A", attendanceRate: 92, performance: 88, status: "active", avatarColor: "oklch(0.58 0.21 25)" },
+   371→  { id: "s10", rollNo: "SC010", name: "Myra Iyer", email: "myra.iyer@student.edu", className: "10-B", attendanceRate: 68, performance: 62, status: "at_risk", avatarColor: "oklch(0.55 0.13 230)" },
+   372→];
+   373→
+   374→export const adminClasses: ClassRow[] = [
+   375→  { id: "c1", name: "12-A Science", grade: "12", students: 42, classTeacher: "Dr. Anil Sharma", avgAttendance: 94 },
+   376→  { id: "c2", name: "12-B Science", grade: "12", students: 38, classTeacher: "Dr. Rajesh Patel", avgAttendance: 91 },
+   377→  { id: "c3", name: "11-A Commerce", grade: "11", students: 44, classTeacher: "Ms. Meera Rao", avgAttendance: 88 },
+   378→  { id: "c4", name: "11-B Arts", grade: "11", students: 41, classTeacher: "Prof. Nisha Joshi", avgAttendance: 85 },
+   379→  { id: "c5", name: "10-A", grade: "10", students: 45, classTeacher: "Dr. Vikram Iyer", avgAttendance: 92 },
+   380→  { id: "c6", name: "10-B", grade: "10", students: 40, classTeacher: "Dr. Vikram Iyer", avgAttendance: 79 },
+   381→  { id: "c7", name: "9-A", grade: "9", students: 43, classTeacher: "Ms. Sara Khan", avgAttendance: 90 },
+   382→  { id: "c8", name: "9-B", grade: "9", students: 39, classTeacher: "Ms. Sara Khan", avgAttendance: 87 },
+   383→];
+   384→
+   385→export const adminSubjects: Subject[] = [
+   386→  { id: "sub1", name: "Mathematics", teacher: "Dr. Anil Sharma", classes: 2, avgAttendance: 95, color: "oklch(0.62 0.13 162)" },
+   387→  { id: "sub2", name: "Physics", teacher: "Prof. Priya Gupta", classes: 2, avgAttendance: 93, color: "oklch(0.65 0.18 280)" },
+   388→  { id: "sub3", name: "Chemistry", teacher: "Dr. Rajesh Patel", classes: 2, avgAttendance: 88, color: "oklch(0.75 0.16 75)" },
+   389→  { id: "sub4", name: "English", teacher: "Ms. Meera Rao", classes: 2, avgAttendance: 91, color: "oklch(0.58 0.21 25)" },
+   390→  { id: "sub5", name: "Biology", teacher: "Mr. Karan Verma", classes: 1, avgAttendance: 96, color: "oklch(0.55 0.13 230)" },
+   391→  { id: "sub6", name: "Computer Science", teacher: "Ms. Sara Khan", classes: 2, avgAttendance: 0, color: "oklch(0.62 0.13 162)" },
+   392→];
+   393→
+   394→// ──────────────────────────────────────────────────────────────
+   395→// Teacher Dashboard
+   396→// ──────────────────────────────────────────────────────────────
+   397→export const teacherMetrics: Metric[] = [
+   398→  {
+   399→    label: "Today's Classes",
+   400→    value: 4,
+   401→    delta: 0,
+   402→    trend: "flat",
+   403→    spark: [4, 4, 4, 4, 4, 4, 4],
+   404→  },
+   405→  {
+   406→    label: "Students Today",
+   407→    value: 168,
+   408→    delta: 3,
+   409→    trend: "up",
+   410→    spark: [150, 155, 158, 160, 162, 165, 168],
+   411→  },
+   412→  {
+   413→    label: "Avg Attendance",
+   414→    value: 92.3,
+   415→    suffix: "%",
+   416→    delta: 1.8,
+   417→    trend: "up",
+   418→    spark: [88, 89, 90, 90.5, 91, 91.8, 92.3],
+   419→  },
+   420→  {
+   421→    label: "Pending Tasks",
+   422→    value: 3,
+   423→    delta: -2,
+   424→    trend: "down",
+   425→    spark: [6, 5, 5, 4, 4, 3, 3],
+   426→  },
+   427→];
+   428→
+   429→export const teacherTodayClasses = [
+   430→  { id: "tc1", time: "08:30 — 09:30", subject: "Mathematics", className: "12-A", room: "Room 204", students: 42, status: "completed", attendanceMarked: 42 },
+   431→  { id: "tc2", time: "09:45 — 10:45", subject: "Mathematics", className: "12-B", room: "Room 204", students: 38, status: "completed", attendanceMarked: 38 },
+   432→  { id: "tc3", time: "11:15 — 12:15", subject: "Statistics", className: "12-A", room: "Room 211", students: 42, status: "in_progress", attendanceMarked: 28 },
+   433→  { id: "tc4", time: "14:00 — 15:00", subject: "Mathematics", className: "11-A", room: "Room 204", students: 44, status: "upcoming", attendanceMarked: 0 },
+   434→];
+   435→
+   436→export const teacherPendingTasks = [
+   437→  { id: "pt1", title: "Mark attendance for 12-A Statistics", priority: "high", dueIn: "Now", action: "Mark" },
+   438→  { id: "pt2", title: "Grade Unit Test 3 — 12-A Mathematics", priority: "high", dueIn: "Today", action: "Grade" },
+   439→  { id: "pt3", title: "Review performance report for 10-B", priority: "medium", dueIn: "Tomorrow", action: "Review" },
+   440→];
+   441→
+   442→export const teacherClassPerformance = [
+   443→  { class: "12-A", avg: 92, top: 98, low: 71 },
+   444→  { class: "12-B", avg: 88, top: 95, low: 65 },
+   445→  { class: "11-A", avg: 85, top: 96, low: 68 },
+   446→];
+   447→
+   448→// ──────────────────────────────────────────────────────────────
+   449→// Student Dashboard
+   450→// ──────────────────────────────────────────────────────────────
+   451→export const studentMetrics: Metric[] = [
+   452→  {
+   453→    label: "Overall Attendance",
+   454→    value: 92.4,
+   455→    suffix: "%",
+   456→    delta: 2.1,
+   457→    trend: "up",
+   458→    spark: [88, 89, 89.5, 90, 91, 91.8, 92.4],
+   459→  },
+   460→  {
+   461→    label: "Subjects Enrolled",
+   462→    value: 6,
+   463→    delta: 0,
+   464→    trend: "flat",
+   465→    spark: [6, 6, 6, 6, 6, 6, 6],
+   466→  },
+   467→  {
+   468→    label: "Avg Performance",
+   469→    value: 87.5,
+   470→    suffix: "%",
+   471→    delta: 3.4,
+   472→    trend: "up",
+   473→    spark: [82, 83, 84, 85, 86, 86.8, 87.5],
+   474→  },
+   475→  {
+   476→    label: "Classes This Week",
+   477→    value: 18,
+   478→    delta: 0,
+   479→    trend: "flat",
+   480→    spark: [18, 18, 18, 18, 18, 18, 18],
+   481→  },
+   482→];
+   483→
+   484→export const studentSubjects = [
+   485→  { id: "ss1", name: "Mathematics", teacher: "Dr. Anil Sharma", attendance: 96, performance: 92, color: "oklch(0.62 0.13 162)", nextClass: "Today 14:00" },
+   486→  { id: "ss2", name: "Physics", teacher: "Prof. Priya Gupta", attendance: 94, performance: 89, color: "oklch(0.65 0.18 280)", nextClass: "Tomorrow 08:30" },
+   487→  { id: "ss3", name: "Chemistry", teacher: "Dr. Rajesh Patel", attendance: 88, performance: 84, color: "oklch(0.75 0.16 75)", nextClass: "Today 09:45" },
+   488→  { id: "ss4", name: "English", teacher: "Ms. Meera Rao", attendance: 91, performance: 86, color: "oklch(0.58 0.21 25)", nextClass: "Tomorrow 11:15" },
+   489→  { id: "ss5", name: "Biology", teacher: "Mr. Karan Verma", attendance: 95, performance: 91, color: "oklch(0.55 0.13 230)", nextClass: "Friday 14:00" },
+   490→  { id: "ss6", name: "Computer Science", teacher: "Ms. Sara Khan", attendance: 90, performance: 83, color: "oklch(0.62 0.13 162)", nextClass: "Wednesday 09:45" },
+   491→];
+   492→
+   493→export const studentAttendanceHistory = [
+   494→  { date: "Jun 24", subject: "Mathematics", status: "present", method: "ai", time: "08:32" },
+   495→  { date: "Jun 24", subject: "Chemistry", status: "present", method: "ai", time: "09:47" },
+   496→  { date: "Jun 24", subject: "Biology", status: "present", method: "manual", time: "11:18" },
+   497→  { date: "Jun 23", subject: "Mathematics", status: "present", method: "ai", time: "08:30" },
+   498→  { date: "Jun 23", subject: "Physics", status: "absent", method: "ai", time: "09:45" },
+   499→  { date: "Jun 23", subject: "English", status: "present", method: "manual", time: "11:15" },
+   500→  { date: "Jun 22", subject: "Mathematics", status: "present", method: "ai", time: "08:31" },
+   501→  { date: "Jun 22", subject: "Chemistry", status: "late", method: "ai", time: "09:52" },
+   502→  { date: "Jun 21", subject: "Mathematics", status: "present", method: "ai", time: "08:33" },
+   503→  { date: "Jun 21", subject: "Physics", status: "present", method: "ai", time: "09:44" },
+   504→];
+   505→
+   506→export const studentPerformanceTrend = [
+   507→  { month: "Jan", score: 78, attendance: 88 },
+   508→  { month: "Feb", score: 80, attendance: 89 },
+   509→  { month: "Mar", score: 82, attendance: 89.5 },
+   510→  { month: "Apr", score: 83, attendance: 90 },
+   511→  { month: "May", score: 85, attendance: 91 },
+   512→  { month: "Jun", score: 87.5, attendance: 92.4 },
+   513→];
+   514→
+   515→// ──────────────────────────────────────────────────────────────
+   516→// Attendance (shared)
+   517→// ──────────────────────────────────────────────────────────────
+   518→export const attendanceRoster = [
+   519→  { id: "r1", rollNo: "SC001", name: "Aarav Mehta", status: "present" as const, confidence: 99.2 },
+   520→  { id: "r2", rollNo: "SC002", name: "Diya Sharma", status: "present" as const, confidence: 98.7 },
+   521→  { id: "r3", rollNo: "SC003", name: "Vivaan Gupta", status: "absent" as const, confidence: 0 },
+   522→  { id: "r4", rollNo: "SC004", name: "Ananya Patel", status: "present" as const, confidence: 99.5 },
+   523→  { id: "r5", rollNo: "SC005", name: "Arjun Reddy", status: "present" as const, confidence: 97.4 },
+   524→  { id: "r6", rollNo: "SC006", name: "Ishita Nair", status: "absent" as const, confidence: 0 },
+   525→  { id: "r7", rollNo: "SC007", name: "Kabir Singh", status: "present" as const, confidence: 98.9 },
+   526→  { id: "r8", rollNo: "SC008", name: "Saanvi Desai", status: "late" as const, confidence: 96.1 },
+   527→  { id: "r9", rollNo: "SC009", name: "Reyansh Kumar", status: "present" as const, confidence: 99.1 },
+   528→  { id: "r10", rollNo: "SC010", name: "Myra Iyer", status: "absent" as const, confidence: 0 },
+   529→  { id: "r11", rollNo: "SC011", name: "Vihaan Mehta", status: "present" as const, confidence: 98.3 },
+   530→  { id: "r12", rollNo: "SC012", name: "Aanya Khanna", status: "present" as const, confidence: 97.8 },
+   531→];
+   532→
+   533→export const attendanceAnalytics = [
+   534→  { week: "W1", present: 412, absent: 38, rate: 91.5 },
+   535→  { week: "W2", present: 425, absent: 25, rate: 94.4 },
+   536→  { week: "W3", present: 418, absent: 32, rate: 92.9 },
+   537→  { week: "W4", present: 432, absent: 18, rate: 96.0 },
+   538→];
+   539→
+   540→// ──────────────────────────────────────────────────────────────
+   541→// Landing page data
+   542→// ──────────────────────────────────────────────────────────────
+   543→export const landingStats = [
+   544→  { value: 142, suffix: "+", label: "Institutes" },
+   545→  { value: 18.4, suffix: "K", label: "Active Students" },
+   546→  { value: 99.2, suffix: "%", label: "AI Accuracy" },
+   547→  { value: 4.9, suffix: "/5", label: "Customer Rating" },
+   548→];
+   549→
+   550→export const testimonials = [
+   551→  {
+   552→    quote:
+   553→      "SnapClass AI replaced three different tools for us. The face-recognition attendance alone saves 6 hours per teacher per week — and parents finally trust the numbers.",
+   554→    name: "Dr. Anjali Mehta",
+   555→    title: "Principal, Sunrise Academy",
+   556→    avatarColor: "oklch(0.62 0.13 162)",
+   557→    initials: "AM",
+   558→  },
+   559→  {
+   560→    quote:
+   561→      "We scaled from 1 to 14 branches in 8 months. The multi-tenant architecture meant each branch head got their own dashboard without IT involvement.",
+   562→    name: "Rohan Agarwal",
+   563→    title: "Founder, Bright Coaching Classes",
+   564→    avatarColor: "oklch(0.65 0.18 280)",
+   565→    initials: "RA",
+   566→  },
+   567→  {
+   568→    quote:
+   569→      "The founder dashboard gives me real-time MRR, churn, and institute health in one view. It's the only tool where I don't have to ask the team for a report.",
+   570→    name: "Sneha Kapoor",
+   571→    title: "COO, Pinnacle Group",
+   572→    avatarColor: "oklch(0.75 0.16 75)",
+   573→    initials: "SK",
+   574→  },
+   575→  {
+   576→    quote:
+   577→      "As a teacher, the today-classes view is gold. I open my phone, see my roster, and AI attendance marks itself as students walk in. Game-changer.",
+   578→    name: "Karan Verma",
+   579→    title: "Senior Faculty, Sunrise Academy",
+   580→    avatarColor: "oklch(0.58 0.21 25)",
+   581→    initials: "KV",
+   582→  },
+   583→  {
+   584→    quote:
+   585→      "My attendance % jumped from 71% to 94% in one term — the app pinged me every time I missed class. That visibility changed my habits.",
+   586→    name: "Aarav Mehta",
+   587→    title: "Class 12-A Student",
+   588→    avatarColor: "oklch(0.55 0.13 230)",
+   589→    initials: "AM",
+   590→  },
+   591→  {
+   592→    quote:
+   593→      "Subscription management is the cleanest I've seen in EdTech. Auto-retry, plan upgrades, and instant access-code generation — zero spreadsheet work.",
+   594→    name: "Vikram Iyer",
+   595→    title: "Operations Lead, Modern High",
+   596→    avatarColor: "oklch(0.62 0.13 162)",
+   597→    initials: "VI",
+   598→  },
+   599→];
+   600→
+   601→export const pricingPlans = [
+   602→  {
+   603→    name: "Starter",
+   604→    monthly: 2999,
+   605→    annual: 29990,
+   606→    tagline: "For small coaching centres getting started",
+   607→    features: [
+   608→      "Up to 100 students",
+   609→      "2 admin accounts",
+   610→      "Manual attendance",
+   611→      "Basic reports & analytics",
+   612→      "Email support",
+   613→      "Mobile app for teachers",
+   614→    ],
+   615→    highlight: false,
+   616→    cta: "Start 14-day trial",
+   617→  },
+   618→  {
+   619→    name: "Growth",
+   620→    monthly: 8999,
+   621→    annual: 89990,
+   622→    tagline: "For growing schools that need AI attendance",
+   623→    features: [
+   624→      "Up to 1,000 students",
+   625→      "10 admin/teacher accounts",
+   626→      "AI face-recognition attendance",
+   627→      "Real-time dashboards",
+   628→      "Advanced analytics & exports",
+   629→      "Priority email + chat support",
+   630→      "Parent portal (early access)",
+   631→    ],
+   632→    highlight: true,
+   633→    cta: "Start 14-day trial",
+   634→  },
+   635→  {
+   636→    name: "Scale",
+   637→    monthly: 24999,
+   638→    annual: 249990,
+   639→    tagline: "For multi-branch institutes and big schools",
+   640→    features: [
+   641→      "Up to 5,000 students",
+   642→      "Unlimited staff accounts",
+   643→      "Multi-branch dashboards",
+   644→      "Custom AI model fine-tuning",
+   645→      "API access & webhooks",
+   646→      "Dedicated success manager",
+   647→      "99.9% uptime SLA",
+   648→    ],
+   649→    highlight: false,
+   650→    cta: "Book a demo",
+   651→  },
+   652→];
+   653→
+   654→export const faqs = [
+   655→  {
+   656→    q: "How does AI face recognition attendance work?",
+   657→    a: "Students walk into class and the teacher opens the AI Attendance tab on any device with a camera. SnapClass AI processes faces locally on-device for privacy, matches them against enrolled embeddings in under 1 second, and marks attendance in real-time. No student needs to touch any device.",
+   658→  },
+   659→  {
+   660→    q: "Is student biometric data secure?",
+   661→    a: "Yes. Face embeddings (not raw images) are stored encrypted in Supabase with row-level security. Only the student's own account and their institute's authorised admins can read them. Embeddings are never shared across institutes and can be deleted on request.",
+   662→  },
+   663→  {
+   664→    q: "Can I use SnapClass AI across multiple branches?",
+   665→    a: "Yes. The Scale plan supports multi-branch dashboards with per-branch admins, unified reporting, and centralised billing. Each branch gets its own isolated tenant while the founder/owner sees aggregated metrics across all branches.",
+   666→  },
+   667→  {
+   668→    q: "What happens if internet goes down?",
+   669→    a: "The teacher app caches the day's roster locally and syncs attendance the moment connectivity returns. AI attendance requires internet for the initial face match but can fall back to manual marking in offline mode.",
+   670→  },
+   671→  {
+   672→    q: "Do you support Razorpay for payments?",
+   673→    a: "Yes. Subscriptions are billed via Razorpay with auto-retry on failed payments, UPI/card/net-banking support, GST invoices, and proration on plan changes. Founders can view MRR, churn, and outstanding dues in real-time.",
+   674→  },
+   675→  {
+   676→    q: "How long does onboarding take?",
+   677→    a: "A typical 500-student institute goes live in under 2 hours: 15 minutes for admin setup, 30 minutes for student/teacher CSV upload, 30 minutes for face enrollment, and the rest for training. Our team assists over Zoom for Growth and Scale plans.",
+   678→  },
+   679→  {
+   680→    q: "Can parents view attendance?",
+   681→    a: "Yes — the parent portal is in early access on the Growth plan and generally available on Scale. Parents get a mobile-friendly dashboard showing their child's daily attendance, subject-wise performance, and instant alerts for absences.",
+   682→  },
+   683→  {
+   684→    q: "Do you offer a free trial?",
+   685→    a: "Every plan starts with a 14-day free trial — no credit card required. You can invite teachers, enroll students, set up classes, and try both manual and AI attendance end-to-end before paying.",
+   686→  },
+   687→];
+   688→
+   689→export const features = [
+   690→  {
+   691→    icon: "camera",
+   692→    title: "AI Face Attendance",
+   693→    desc: "Students walk in, faces are matched in under 1s. 99.2% accuracy. No queues, no roll calls, no buddy-punching.",
+   694→  },
+   695→  {
+   696→    icon: "building",
+   697→    title: "Multi-Tenant Institutes",
+   698→    desc: "Each institute gets an isolated tenant with RLS-backed row security. Scale to 10,000+ institutes on one schema.",
+   699→  },
+   700→  {
+   701→    icon: "chart",
+   702→    title: "Real-Time Dashboards",
+   703→    desc: "Founder, admin, teacher, and student dashboards update live via WebSocket. No refresh, no stale data.",
+   704→  },
+   705→  {
+   706→    icon: "users",
+   707→    title: "Role-Based Access",
+   708→    desc: "Granular permissions for founder, admin, teacher, and student — every role sees exactly what they should.",
+   709→  },
+   710→  {
+   711→    icon: "card",
+   712→    title: "Subscription Billing",
+   713→    desc: "Razorpay-powered subscriptions with auto-retry, proration, and instant access-code generation.",
+   714→  },
+   715→  {
+   716→    icon: "bell",
+   717→    title: "Smart Notifications",
+   718→    desc: "Parents, teachers, and admins get instant alerts for absences, low attendance, and overdue payments.",
+   719→  },
+   720→];
+   721→

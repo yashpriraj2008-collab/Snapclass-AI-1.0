@@ -1,0 +1,319 @@
+"use client";
+
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  GraduationCap, ChevronLeft, ChevronRight, X, Crown, Shield,
+  BookOpen, LogOut, Search, Bell, Moon, Sun, Menu,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAppStore } from "@/lib/store";
+import { navFor, roleMeta, type NavItem } from "./shared/nav-config";
+import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
+
+export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const {
+    dashboardPage, setDashboardPage,
+    sidebarCollapsed, toggleSidebar,
+    mobileSidebarOpen, setMobileSidebar,
+    theme, toggleTheme, logout,
+  } = useAppStore();
+
+  const role = (useAppStore((s) => s.role) ?? "founder") as "founder" | "admin" | "teacher" | "student";
+  const [search, setSearch] = useState("");
+  const nav = navFor(role);
+  const meta = roleMeta[role];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      className="flex min-h-screen bg-background"
+    >
+      {/* Desktop sidebar */}
+      <aside
+        className={cn(
+          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-sidebar transition-[width] duration-300 lg:flex",
+          sidebarCollapsed ? "w-[68px]" : "w-[260px]"
+        )}
+      >
+        <SidebarContent
+          nav={nav}
+          role={role}
+          meta={meta}
+          activePage={dashboardPage}
+          collapsed={sidebarCollapsed}
+          onNavigate={(p) => setDashboardPage(p as never)}
+          onToggle={toggleSidebar}
+          onLogout={logout}
+        />
+      </aside>
+
+      {/* Mobile sidebar drawer */}
+      <AnimatePresence>
+        {mobileSidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 lg:hidden"
+          >
+            <div
+              className="absolute inset-0 bg-background/60 backdrop-blur-sm"
+              onClick={() => setMobileSidebar(false)}
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 380, damping: 36 }}
+              className="absolute left-0 top-0 h-full w-[260px] border-r border-border bg-sidebar"
+            >
+              <SidebarContent
+                nav={nav}
+                role={role}
+                meta={meta}
+                activePage={dashboardPage}
+                collapsed={false}
+                onNavigate={(p) => setDashboardPage(p as never)}
+                onClose={() => setMobileSidebar(false)}
+                onLogout={logout}
+              />
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Main area */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Topbar */}
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-6">
+          {/* Mobile menu button */}
+          <button
+            onClick={() => setMobileSidebar(true)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground lg:hidden"
+            aria-label="Open menu"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
+
+          {/* Breadcrumb */}
+          <div className="hidden items-center gap-1.5 text-sm sm:flex">
+            <span className="text-muted-foreground">{meta.label}</span>
+            <span className="text-muted-foreground/40">/</span>
+            <span className="font-medium capitalize">{dashboardPage.replace(/-/g, " ")}</span>
+          </div>
+
+          {/* Search */}
+          <div className="ml-auto hidden items-center md:flex">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search students, classes, reports..."
+                className="h-9 w-64 rounded-lg border border-border bg-card pl-9 pr-3 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+              <kbd className="absolute right-2 top-1/2 -translate-y-1/2 rounded border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                ⌘K
+              </kbd>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="ml-auto flex items-center gap-1.5 md:ml-2">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
+              onClick={() => toast.info("3 new notifications")}
+              aria-label="Notifications"
+              className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Bell className="h-4 w-4" />
+              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500" />
+            </button>
+            <div className="ml-1 flex items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-1.5">
+              <div className={cn("flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br text-white", meta.accent)}>
+                {role === "founder" && <Crown className="h-3.5 w-3.5" />}
+                {role === "admin" && <Shield className="h-3.5 w-3.5" />}
+                {role === "teacher" && <BookOpen className="h-3.5 w-3.5" />}
+                {role === "student" && <GraduationCap className="h-3.5 w-3.5" />}
+              </div>
+              <div className="hidden text-left sm:block">
+                <div className="text-xs font-semibold capitalize">
+                  {role === "founder" ? "Yash Praj" : role === "admin" ? "Admin" : role === "teacher" ? "Dr. Anil" : "Aarav Mehta"}
+                </div>
+                <div className="text-[10px] capitalize text-muted-foreground">{role}</div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Content */}
+        <main className="flex-1 overflow-x-hidden px-4 py-6 sm:px-6 sm:py-8">
+          <motion.div
+            key={role + dashboardPage}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="mx-auto max-w-7xl"
+          >
+            {children}
+          </motion.div>
+        </main>
+      </div>
+    </motion.div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Sidebar inner
+// ─────────────────────────────────────────────────────────────
+function SidebarContent({
+  nav, role, meta, activePage, collapsed, onNavigate, onToggle, onClose, onLogout,
+}: {
+  nav: NavItem[];
+  role: string;
+  meta: { label: string; icon: React.ReactNode; accent: string };
+  activePage: string;
+  collapsed: boolean;
+  onNavigate: (page: string) => void;
+  onToggle?: () => void;
+  onClose?: () => void;
+  onLogout?: () => void;
+}) {
+  return (
+    <div className="flex h-full flex-col">
+      {/* Brand */}
+      <div className={cn("flex items-center border-b border-sidebar-border px-4 py-4", collapsed && "justify-center px-2")}>
+        <button
+          onClick={onClose}
+          className="flex items-center gap-2.5"
+          aria-label={collapsed ? "Expand" : "SnapClass AI"}
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-glow">
+            <GraduationCap className="h-5 w-5 text-white" />
+          </div>
+          {!collapsed && (
+            <div className="text-left">
+              <div className="text-sm font-semibold tracking-tight">
+                SnapClass<span className="text-primary"> AI</span>
+              </div>
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                {meta.label}
+              </div>
+            </div>
+          )}
+        </button>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-sidebar-accent lg:hidden"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {/* Nav */}
+      <nav className={cn("flex-1 overflow-y-auto scrollbar-thin py-3", collapsed ? "px-2" : "px-3")}>
+        <ul className="space-y-0.5">
+          {nav.map((item) => {
+            const active = activePage === item.page;
+            return (
+              <li key={item.page}>
+                <button
+                  onClick={() => onNavigate(item.page)}
+                  className={cn(
+                    "group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
+                    collapsed && "justify-center px-0",
+                    active
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                      : "text-sidebar-foreground/80 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                  )}
+                  title={collapsed ? item.label : undefined}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="sidebar-active"
+                      className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r-full bg-primary"
+                    />
+                  )}
+                  <span className={cn(
+                    "shrink-0 transition-colors",
+                    active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                  )}>
+                    {item.icon}
+                  </span>
+                  {!collapsed && <span className="flex-1 text-left">{item.label}</span>}
+                  {!collapsed && item.badge && (
+                    <span className={cn(
+                      "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                      active ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
+                    )}>
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {/* Upgrade card (non-collapsed only) */}
+      {!collapsed && role !== "founder" && (
+        <div className="px-3 pb-3">
+          <div className="rounded-xl border border-sidebar-border bg-gradient-to-br from-sidebar-accent/60 to-transparent p-3.5">
+            <div className="flex items-center gap-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                <Crown className="h-3.5 w-3.5" />
+              </div>
+              <div>
+                <div className="text-xs font-semibold">Upgrade to Scale</div>
+                <div className="text-[10px] text-muted-foreground">Unlock multi-branch</div>
+              </div>
+            </div>
+            <Button size="sm" className="mt-2.5 w-full h-7 text-xs">Upgrade</Button>
+          </div>
+        </div>
+      )}
+
+      {/* Footer */}
+      <div className={cn("border-t border-sidebar-border p-3", collapsed && "px-2")}>
+        <button
+          onClick={onLogout}
+          className={cn(
+            "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-rose-500/10 hover:text-rose-600",
+            collapsed && "justify-center px-0"
+          )}
+          title={collapsed ? "Sign out" : undefined}
+        >
+          <LogOut className="h-4 w-4" />
+          {!collapsed && "Sign out"}
+        </button>
+
+        {onToggle && (
+          <button
+            onClick={onToggle}
+            className={cn(
+              "mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
+              collapsed && "justify-center px-0"
+            )}
+          >
+            <ChevronLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
+            {!collapsed && "Collapse"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
