@@ -445,10 +445,21 @@ function Attendance() {
   const [scanning, setScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
   const [todayLabel, setTodayLabel] = useState<string>("");
+  const scanTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Format date only after mount — avoids SSR/CSR hydration mismatch
   useEffect(() => {
     setTodayLabel(new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" }));
+  }, []);
+
+  // Cancel any pending scan timer on unmount — prevents state updates on unmounted component
+  useEffect(() => {
+    return () => {
+      if (scanTimerRef.current) {
+        clearTimeout(scanTimerRef.current);
+        scanTimerRef.current = null;
+      }
+    };
   }, []);
 
   const toggleStatus = (id: string) => {
@@ -465,19 +476,22 @@ function Attendance() {
   const runAIScan = () => {
     setScanning(true);
     setScanProgress(0);
+    // Clear any prior pending tick before starting fresh
+    if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
     const total = roster.filter(r => r.status !== "absent").length;
     let idx = 0;
     const tick = () => {
       if (idx >= total) {
         setScanning(false);
+        scanTimerRef.current = null;
         toast.success(`AI attendance complete: ${total} students recognized`);
         return;
       }
       idx++;
       setScanProgress(Math.round((idx / total) * 100));
-      setTimeout(tick, 80);
+      scanTimerRef.current = setTimeout(tick, 80);
     };
-    setTimeout(tick, 500);
+    scanTimerRef.current = setTimeout(tick, 500);
   };
 
   return (

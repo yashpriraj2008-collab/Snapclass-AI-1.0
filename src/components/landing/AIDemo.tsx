@@ -28,8 +28,16 @@ export function AIDemo() {
 
   const total = attendanceRoster.filter((r) => r.status !== "absent").length;
 
+  const clearTimer = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
   const startScan = () => {
     if (scanState === "scanning") return;
+    clearTimer();
     setScanState("scanning");
     setPresentList([]);
     setMatchedCount(0);
@@ -40,6 +48,7 @@ export function AIDemo() {
     const tick = () => {
       if (idx >= presentRoster.length) {
         setScanState("complete");
+        timerRef.current = null;
         return;
       }
       const r = presentRoster[idx];
@@ -58,15 +67,13 @@ export function AIDemo() {
   };
 
   const reset = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
+    clearTimer();
     setScanState("idle");
     setPresentList([]);
     setMatchedCount(0);
   };
 
-  useEffect(() => () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-  }, []);
+  useEffect(() => () => clearTimer(), []);
 
   const liveCount = presentList.length;
 

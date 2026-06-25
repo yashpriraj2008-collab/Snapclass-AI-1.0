@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ScanFace, BookOpen, Award, ClipboardCheck, Settings as SettingsIcon,
@@ -332,13 +332,30 @@ function PerformancePage() {
 function FaceIDPage() {
   const [step, setStep] = useState<"intro" | "scanning" | "done">("intro");
   const [progress, setProgress] = useState(0);
+  const enrollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Clear interval on unmount — prevents state updates on unmounted component
+  useEffect(() => {
+    return () => {
+      if (enrollIntervalRef.current) {
+        clearInterval(enrollIntervalRef.current);
+        enrollIntervalRef.current = null;
+      }
+    };
+  }, []);
 
   const startEnrollment = () => {
     setStep("scanning");
     setProgress(0);
+    // Clear any previous interval before starting a new one
+    if (enrollIntervalRef.current) clearInterval(enrollIntervalRef.current);
     const tick = () => {
       setProgress((p) => {
         if (p >= 100) {
+          if (enrollIntervalRef.current) {
+            clearInterval(enrollIntervalRef.current);
+            enrollIntervalRef.current = null;
+          }
           setStep("done");
           toast.success("Face ID enrolled successfully!");
           return 100;
@@ -346,7 +363,7 @@ function FaceIDPage() {
         return p + 4;
       });
     };
-    setInterval(tick, 60);
+    enrollIntervalRef.current = setInterval(tick, 60);
   };
 
   return (
