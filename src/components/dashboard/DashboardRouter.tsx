@@ -6,6 +6,7 @@ import { FounderDashboard } from "./founder/FounderDashboard";
 import { AdminDashboard } from "./admin/AdminDashboard";
 import { TeacherDashboard } from "./teacher/TeacherDashboard";
 import { StudentDashboard } from "./student/StudentDashboard";
+import { ParentDashboard } from "./shared/ExtraPages";
 
 export function DashboardRouter() {
   const role = useAppStore((s) => s.role) ?? "founder";
@@ -16,6 +17,7 @@ export function DashboardRouter() {
       {role === "admin" && <AdminDashboard />}
       {role === "teacher" && <TeacherDashboard />}
       {role === "student" && <StudentDashboard />}
+      {role === "parent" && <ParentDashboard />}
     </DashboardShell>
   );
 }

@@ -49,3 +49,39 @@ Stage Summary:
 - Single-page app driven by Zustand store (landing/auth/dashboard views + role/dashboardPage state)
 - All 10 phases of the original brief addressed
 - Ready for production wiring (Supabase, RLS, indexes, realtime)
+
+---
+Task ID: P1-P5
+Agent: Main (Super Z)
+Task: Execute Priority 1-5 features from user spec (auth completion, parent role, full attendance suite, reports export, notifications center, AI chatbot)
+
+Work Log:
+- Extended Zustand store with Parent role, SessionUser, sessions array, setUser/revokeSession/revokeAllSessions actions
+- Rewrote AuthScreen with: Google login button, 5 role tabs (incl. Parent), Forgot Password flow (email → send reset code), Reset OTP screen (6-digit input + new password + strength meter), Remember me checkbox, password visibility toggle preserved
+- Added Parent role to nav-config with 7 nav items (Overview, Attendance, Performance, Homework, Notices, Fees, Settings)
+- Built shared/ExtraPages.tsx (1100+ lines) with: NotificationsPage (4 channel toggles + 6 alert events + sent log), HomeworkPage (teacher/student/parent variants), TimetablePage (5-day grid), NoticesPage, AIInsightsPage (predictions + recommendations), PaymentsPage (transactions + Razorpay), AIUsagePage (faces processed + per-institute), SessionsCard (logout everywhere), ParentDashboard (7 pages), FeesPage
+- Wired NotificationsPage + SessionsCard into Founder/Admin/Teacher/Student/Parent dashboards
+- Wired PaymentsPage + AIUsagePage into Founder dashboard
+- Wired HomeworkPage + NotificationsPage into Teacher dashboard
+- Wired TimetablePage + HomeworkPage + NoticesPage + AIInsightsPage into Student dashboard
+- Added Parent Portal link to landing page footer
+- Built AIChatbot.tsx — floating launcher with emerald glow + pinging dot, 560px chat panel with SnapBot AI branding, 4 suggested prompts, typing indicator (3 bouncing dots), context-aware responses for attendance/performance/parent updates/revision plans
+- Mounted AIChatbot globally in DashboardShell so it appears on every dashboard
+- Extended Admin Attendance page with 7 modes: Manual, AI Face, QR Code (with deterministic QR pattern generator), Self Attendance (approve/reject), Late Arrival, Leave Requests, Holiday Calendar (2026 holidays with type tags)
+- Enhanced Admin Analytics with: Attendance heat map (4 weeks × 7 days grid with color legend), Top attendees list (ranked), Low attendance list (with alerts)
+- Enhanced Admin Reports with: 6 report types as clickable cards, slide-in export panel with scope chips (Student/Teacher/Class/Institute/Monthly/Weekly/Yearly) + 6 export format buttons (PDF/Excel/CSV/Print/Email/Share)
+- Fixed hydration issues: removed Math.random from QR code generation (now generated in useEffect with deterministic seed), used lazy initial state for remembered role
+- All pages render correctly per role with proper navigation
+- Lint clean, dev log clean, all flows browser-verified
+
+Stage Summary:
+- P1 Auth: ✅ Google login + Email login + Forgot password + Reset OTP + Remember me + Logout everywhere (sessions management)
+- P1 Parent role: ✅ Full Parent dashboard with 7 pages incl. Fees
+- P1 Founder additions: ✅ Payments + AI Usage pages added
+- P1 Teacher additions: ✅ Homework + Notifications pages added
+- P1 Student additions: ✅ Timetable + Homework + Notices + AI Insights pages added
+- P2 Attendance: ✅ Manual + AI Face + QR + Self + Late Arrival + Leave Request + Holiday Calendar
+- P3 Reports: ✅ PDF/Excel/CSV/Print/Email/Share export panel with scope selector
+- P3 Analytics: ✅ Heat map + Top attendees + Low attendance lists
+- P4 Notifications: ✅ Email/SMS/WhatsApp/Push toggles + per-event alert matrix + recent sent log
+- P5 AI: ✅ SnapBot AI chatbot (floating, suggested prompts, typing indicator, context-aware responses)

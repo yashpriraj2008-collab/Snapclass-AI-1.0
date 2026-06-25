@@ -20,17 +20,20 @@ import { PageHeader, DashCard, SectionTitle } from "../shared/DashParts";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { NotificationsPage, HomeworkPage, SessionsCard } from "../shared/ExtraPages";
 
 export function TeacherDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
-    | "overview" | "attendance" | "classes" | "students" | "reports" | "settings";
+    | "overview" | "attendance" | "classes" | "students" | "homework" | "reports" | "notifications" | "settings";
 
   switch (page) {
     case "overview": return <Overview />;
     case "attendance": return <AttendancePage />;
     case "classes": return <ClassesPage />;
     case "students": return <StudentsPage />;
+    case "homework": return <HomeworkPage viewer="teacher" />;
     case "reports": return <ReportsPage />;
+    case "notifications": return <NotificationsPage roleLabel="teacher" />;
     case "settings": return <SettingsPage />;
     default: return <Overview />;
   }
@@ -364,6 +367,7 @@ function SettingsPage() {
           </motion.div>
         ))}
       </div>
+      <SessionsCard />
     </div>
   );
 }

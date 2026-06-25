@@ -24,6 +24,7 @@ const sections = [
       { label: "Admin Portal", href: "#", action: "admin" },
       { label: "Teacher App", href: "#", action: "teacher" },
       { label: "Student Dashboard", href: "#", action: "student" },
+      { label: "Parent Portal", href: "#", action: "parent" },
     ],
   },
   {

@@ -7,6 +7,7 @@ import {
   Plus, Download, Search, Filter, Camera, ScanFace, CheckCircle2, X,
   Clock, MoreHorizontal, TrendingUp, AlertTriangle, Bell, ChevronLeft,
   ChevronRight, Calendar, Cpu, Shield, Settings as SettingsIcon,
+  QrCode, UserCheck, XCircle, CalendarDays, PlusCircle, Share2,
 } from "lucide-react";
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -23,11 +24,12 @@ import { PageHeader, DashCard, SectionTitle } from "../shared/DashParts";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { NotificationsPage, SessionsCard } from "../shared/ExtraPages";
 
 export function AdminDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
     | "overview" | "teachers" | "students" | "classes" | "subjects"
-    | "attendance" | "analytics" | "reports" | "settings";
+    | "attendance" | "analytics" | "reports" | "notifications" | "settings";
 
   switch (page) {
     case "overview": return <Overview />;
@@ -38,6 +40,7 @@ export function AdminDashboard() {
     case "attendance": return <Attendance />;
     case "analytics": return <Analytics />;
     case "reports": return <Reports />;
+    case "notifications": return <NotificationsPage roleLabel="admin" />;
     case "settings": return <SettingsPage />;
     default: return <Overview />;
   }
@@ -439,17 +442,19 @@ function Subjects() {
 // Attendance — manual + AI
 // ─────────────────────────────────────────────────────────────
 function Attendance() {
-  const [mode, setMode] = useState<"manual" | "ai">("manual");
+  const [mode, setMode] = useState<"manual" | "ai" | "qr" | "self" | "late" | "leave" | "holiday">("manual");
   const [selectedClass, setSelectedClass] = useState("12-A");
   const [roster, setRoster] = useState(attendanceRoster);
   const [scanning, setScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
   const [todayLabel, setTodayLabel] = useState<string>("");
+  const [qrCode, setQrCode] = useState<string>("SC-12A-DEMO01");
   const scanTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Format date only after mount — avoids SSR/CSR hydration mismatch
+  // Format date + generate stable QR only after mount — avoids SSR/CSR hydration mismatch
   useEffect(() => {
     setTodayLabel(new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" }));
+    setQrCode("SC-12A-" + Math.random().toString(36).slice(2, 8).toUpperCase());
   }, []);
 
   // Cancel any pending scan timer on unmount — prevents state updates on unmounted component
@@ -509,38 +514,42 @@ function Attendance() {
 
       {/* Mode tabs */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-soft">
-          <button
-            onClick={() => setMode("manual")}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all",
-              mode === "manual" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            Manual
-          </button>
-          <button
-            onClick={() => setMode("ai")}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all",
-              mode === "ai" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <ScanFace className="h-3.5 w-3.5" />
-            AI Face Recognition
-          </button>
+        <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-soft overflow-x-auto scrollbar-thin max-w-full">
+          {[
+            { k: "manual", label: "Manual", icon: <CheckCircle2 className="h-3.5 w-3.5" /> },
+            { k: "ai", label: "AI Face", icon: <ScanFace className="h-3.5 w-3.5" /> },
+            { k: "qr", label: "QR Code", icon: <QrCode className="h-3.5 w-3.5" /> },
+            { k: "self", label: "Self", icon: <UserCheck className="h-3.5 w-3.5" /> },
+            { k: "late", label: "Late Arrival", icon: <Clock className="h-3.5 w-3.5" /> },
+            { k: "leave", label: "Leave", icon: <FileText className="h-3.5 w-3.5" /> },
+            { k: "holiday", label: "Holidays", icon: <Calendar className="h-3.5 w-3.5" /> },
+          ].map((t) => (
+            <button
+              key={t.k}
+              onClick={() => setMode(t.k as typeof mode)}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:text-sm sm:px-3.5",
+                mode === t.k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {t.icon}
+              <span className="hidden sm:inline">{t.label}</span>
+              <span className="sm:hidden">{t.label.split(" ")[0]}</span>
+            </button>
+          ))}
         </div>
 
-        <select
-          value={selectedClass}
-          onChange={(e) => setSelectedClass(e.target.value)}
-          className="h-9 rounded-lg border border-border bg-card px-3 text-sm font-medium focus:border-primary focus:outline-none"
-        >
-          {["12-A", "12-B", "11-A", "11-B", "10-A", "10-B"].map((c) => (
-            <option key={c} value={c}>Class {c}</option>
-          ))}
-        </select>
+        {(mode === "manual" || mode === "ai" || mode === "self" || mode === "late") && (
+          <select
+            value={selectedClass}
+            onChange={(e) => setSelectedClass(e.target.value)}
+            className="h-9 rounded-lg border border-border bg-card px-3 text-sm font-medium focus:border-primary focus:outline-none"
+          >
+            {["12-A", "12-B", "11-A", "11-B", "10-A", "10-B"].map((c) => (
+              <option key={c} value={c}>Class {c}</option>
+            ))}
+          </select>
+        )}
 
         <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500 pulse-dot" />Realtime sync</span>
@@ -756,6 +765,286 @@ function Attendance() {
             </DashCard>
           </motion.div>
         )}
+
+        {/* QR Attendance */}
+        {mode === "qr" && (
+          <motion.div
+            key="qr"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3 }}
+            className="grid gap-4 lg:grid-cols-12"
+          >
+            <DashCard className="lg:col-span-5 p-8 flex flex-col items-center justify-center text-center">
+              <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">
+                Class {selectedClass} • Today's QR
+              </div>
+              <div className="rounded-3xl border-4 border-foreground p-4 bg-white shadow-lift">
+                <QRPlaceholder code={qrCode} />
+              </div>
+              <div className="mt-4 font-mono text-lg font-semibold tracking-widest">{qrCode}</div>
+              <p className="mt-2 text-xs text-muted-foreground max-w-xs">
+                Students scan this code with the SnapClass app to mark themselves present. Code refreshes every 5 minutes.
+              </p>
+              <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+                <Clock className="h-3 w-3" /> Refreshes in 3:42
+              </div>
+              <Button size="sm" className="mt-4" onClick={() => toast.success("QR code refreshed")}>
+                <QrCode className="h-3.5 w-3.5" /> Refresh now
+              </Button>
+            </DashCard>
+
+            <DashCard className="lg:col-span-7 p-6">
+              <SectionTitle title="Live check-ins" action={<span className="text-xs text-muted-foreground">{present} checked in</span>} />
+              <div className="max-h-[400px] overflow-y-auto scrollbar-thin">
+                <ul className="space-y-1.5">
+                  {roster.filter(r => r.status === "present").slice(0, 8).map((r, i) => (
+                    <motion.li
+                      key={r.id}
+                      initial={{ opacity: 0, x: -16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                      className="flex items-center gap-3 rounded-lg border border-border bg-background/40 px-3 py-2"
+                    >
+                      <InitialsAvatar name={r.name} color="oklch(0.62 0.13 162)" size="sm" />
+                      <div className="flex-1 min-w-0">
+                        <div className="truncate text-sm font-medium">{r.name}</div>
+                        <div className="text-[11px] text-muted-foreground">Scanned at 0{8 + i}:{(15 + i * 3).toString().padStart(2, "0")} AM</div>
+                      </div>
+                      <QrCode className="h-4 w-4 text-primary" />
+                    </motion.li>
+                  ))}
+                </ul>
+              </div>
+            </DashCard>
+          </motion.div>
+        )}
+
+        {/* Self Attendance */}
+        {mode === "self" && (
+          <motion.div
+            key="self"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3 }}
+            className="grid gap-4 lg:grid-cols-12"
+          >
+            <DashCard className="lg:col-span-12 p-6">
+              <SectionTitle
+                title="Self-attendance requests"
+                action={<span className="text-xs text-muted-foreground">Pending: 2 • Approved today: 8</span>}
+              />
+              <p className="text-xs text-muted-foreground mb-4">Students self-mark attendance from their app — admin approves/rejects.</p>
+              <ul className="space-y-2">
+                {[
+                  { name: "Aarav Mehta", roll: "SC001", class: "12-A", time: "08:28 AM", reason: "Reached class on time", status: "pending" },
+                  { name: "Diya Sharma", roll: "SC002", class: "12-A", time: "08:31 AM", reason: "Bus was late", status: "pending" },
+                  { name: "Kabir Singh", roll: "SC007", class: "11-A", time: "08:33 AM", reason: "On time", status: "approved" },
+                  { name: "Saanvi Desai", roll: "SC008", class: "11-A", time: "08:35 AM", reason: "Doctor appointment, came late", status: "approved" },
+                  { name: "Reyansh Kumar", roll: "SC009", class: "10-A", time: "08:40 AM", reason: "Traffic", status: "rejected" },
+                ].map((r, i) => (
+                  <motion.li
+                    key={i}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="flex items-center gap-3 rounded-xl border border-border bg-background/40 p-3"
+                  >
+                    <InitialsAvatar name={r.name} color="oklch(0.62 0.13 162)" size="sm" />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium">{r.name}</span>
+                        <span className="font-mono text-[10px] text-muted-foreground">{r.roll}</span>
+                        <span className="text-[10px] text-muted-foreground">• Class {r.class} • {r.time}</span>
+                      </div>
+                      <div className="text-[11px] text-muted-foreground truncate">Reason: {r.reason}</div>
+                    </div>
+                    {r.status === "pending" ? (
+                      <div className="flex gap-1.5">
+                        <Button size="sm" className="h-7 px-2.5 text-xs" onClick={() => toast.success(`Approved: ${r.name}`)}>
+                          <CheckCircle2 className="h-3 w-3" /> Approve
+                        </Button>
+                        <Button size="sm" variant="outline" className="h-7 px-2.5 text-xs" onClick={() => toast.info(`Rejected: ${r.name}`)}>
+                          <XCircle className="h-3 w-3" /> Reject
+                        </Button>
+                      </div>
+                    ) : (
+                      <span className={cn(
+                        "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+                        r.status === "approved" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                        : "bg-rose-500/10 text-rose-700 dark:text-rose-400"
+                      )}>
+                        {r.status}
+                      </span>
+                    )}
+                  </motion.li>
+                ))}
+              </ul>
+            </DashCard>
+          </motion.div>
+        )}
+
+        {/* Late Arrival */}
+        {mode === "late" && (
+          <motion.div
+            key="late"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3 }}
+          >
+            <DashCard className="p-6">
+              <SectionTitle title="Late arrivals — today" action={<span className="text-xs text-amber-600 font-medium">2 late</span>} />
+              <ul className="space-y-2">
+                {[
+                  { name: "Saanvi Desai", roll: "SC008", class: "11-A", time: "08:52 AM", delay: "17 min", reason: "School bus breakdown" },
+                  { name: "Myra Iyer", roll: "SC010", class: "10-B", time: "09:01 AM", delay: "26 min", reason: "Family emergency" },
+                ].map((r, i) => (
+                  <motion.li
+                    key={i}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3"
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600">
+                      <Clock className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium">{r.name}</span>
+                        <span className="font-mono text-[10px] text-muted-foreground">{r.roll}</span>
+                        <span className="text-[10px] text-muted-foreground">• Class {r.class}</span>
+                      </div>
+                      <div className="text-[11px] text-muted-foreground">
+                        Arrived at <span className="font-medium text-amber-700 dark:text-amber-400">{r.time}</span> ({r.delay} late) — {r.reason}
+                      </div>
+                    </div>
+                    <Button size="sm" variant="outline" className="h-7 text-xs">Mark late</Button>
+                  </motion.li>
+                ))}
+              </ul>
+            </DashCard>
+          </motion.div>
+        )}
+
+        {/* Leave Requests */}
+        {mode === "leave" && (
+          <motion.div
+            key="leave"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3 }}
+          >
+            <DashCard className="p-6">
+              <SectionTitle title="Leave requests" action={<Button size="sm" variant="outline"><PlusCircle className="h-3.5 w-3.5" />New request</Button>} />
+              <ul className="space-y-2">
+                {[
+                  { name: "Aarav Mehta", roll: "SC001", class: "12-A", from: "Jun 28", to: "Jun 29", type: "Medical", reason: "Dental surgery — doctor's note attached", status: "pending" },
+                  { name: "Diya Sharma", roll: "SC002", class: "12-A", from: "Jul 3", to: "Jul 3", type: "Family", reason: "Sister's wedding", status: "pending" },
+                  { name: "Vivaan Gupta", roll: "SC003", class: "12-A", from: "Jun 20", to: "Jun 22", type: "Medical", reason: "Fever", status: "approved" },
+                  { name: "Ishita Nair", roll: "SC006", class: "12-B", from: "Jun 18", to: "Jun 19", type: "Personal", reason: "Family function", status: "rejected" },
+                ].map((r, i) => (
+                  <motion.li
+                    key={i}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="rounded-xl border border-border bg-background/40 p-3"
+                  >
+                    <div className="flex items-start gap-3">
+                      <InitialsAvatar name={r.name} color="oklch(0.62 0.13 162)" size="sm" />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-medium">{r.name}</span>
+                          <span className="font-mono text-[10px] text-muted-foreground">{r.roll}</span>
+                          <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium">{r.type}</span>
+                          <span className="text-[10px] text-muted-foreground">• {r.from} → {r.to}</span>
+                        </div>
+                        <div className="text-[11px] text-muted-foreground mt-0.5">{r.reason}</div>
+                      </div>
+                      {r.status === "pending" ? (
+                        <div className="flex gap-1.5">
+                          <Button size="sm" className="h-7 px-2.5 text-xs" onClick={() => toast.success(`Leave approved: ${r.name}`)}>
+                            <CheckCircle2 className="h-3 w-3" /> Approve
+                          </Button>
+                          <Button size="sm" variant="outline" className="h-7 px-2.5 text-xs" onClick={() => toast.info(`Leave rejected: ${r.name}`)}>
+                            <XCircle className="h-3 w-3" /> Reject
+                          </Button>
+                        </div>
+                      ) : (
+                        <span className={cn(
+                          "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+                          r.status === "approved" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                          : "bg-rose-500/10 text-rose-700 dark:text-rose-400"
+                        )}>
+                          {r.status}
+                        </span>
+                      )}
+                    </div>
+                  </motion.li>
+                ))}
+              </ul>
+            </DashCard>
+          </motion.div>
+        )}
+
+        {/* Holiday Calendar */}
+        {mode === "holiday" && (
+          <motion.div
+            key="holiday"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3 }}
+          >
+            <DashCard className="p-6">
+              <SectionTitle title="Holiday calendar 2026" action={<Button size="sm"><PlusCircle className="h-3.5 w-3.5" />Add holiday</Button>} />
+              <div className="grid gap-2">
+                {[
+                  { date: "Jul 4", day: "Friday", name: "Guru Purnima", type: "Religious", classes: "All" },
+                  { date: "Aug 15", day: "Saturday", name: "Independence Day", type: "National", classes: "All" },
+                  { date: "Aug 19", day: "Wednesday", name: "Janmashtami", type: "Religious", classes: "All" },
+                  { date: "Oct 2", day: "Friday", name: "Gandhi Jayanti", type: "National", classes: "All" },
+                  { date: "Oct 24", day: "Saturday", name: "Diwali break starts", type: "Festival", classes: "All" },
+                  { date: "Nov 1", day: "Sunday", name: "Diwali break ends", type: "Festival", classes: "All" },
+                  { date: "Dec 25", day: "Friday", name: "Christmas", type: "Religious", classes: "All" },
+                ].map((h, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.04 }}
+                    className="flex items-center gap-4 rounded-xl border border-border bg-background/40 p-3 hover:bg-muted/40"
+                  >
+                    <div className="flex w-14 shrink-0 flex-col items-center rounded-lg bg-primary/10 px-2 py-1.5 text-primary">
+                      <span className="text-[10px] font-medium uppercase">{h.day.slice(0, 3)}</span>
+                      <span className="text-lg font-semibold leading-none">{h.date.split(" ")[1]}</span>
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium">{h.name}</span>
+                        <span className={cn(
+                          "rounded-md px-1.5 py-0.5 text-[10px] font-medium",
+                          h.type === "National" && "bg-sky-500/10 text-sky-700 dark:text-sky-400",
+                          h.type === "Religious" && "bg-purple-500/10 text-purple-700 dark:text-purple-400",
+                          h.type === "Festival" && "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                        )}>
+                          {h.type}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-muted-foreground">{h.date} • {h.day} • {h.classes} classes</div>
+                    </div>
+                    <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                  </motion.div>
+                ))}
+              </div>
+            </DashCard>
+          </motion.div>
+        )}
       </AnimatePresence>
 
       {/* Weekly analytics */}
@@ -838,6 +1127,137 @@ function Analytics() {
           </ResponsiveContainer>
         </DashCard>
       </div>
+
+      {/* Heat map */}
+      <DashCard className="p-6">
+        <SectionTitle
+          title="Attendance heat map"
+          action={<span className="text-xs text-muted-foreground">Last 4 weeks × 7 days</span>}
+        />
+        <AttendanceHeatmap />
+      </DashCard>
+
+      {/* Top + Low students */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <DashCard className="p-6">
+          <SectionTitle title="Top attendees" action={<button className="text-xs text-primary hover:underline">View all</button>} />
+          <ul className="space-y-2">
+            {adminStudents.filter(s => s.status === "excellent").slice(0, 4).map((s, i) => (
+              <motion.li
+                key={s.id}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.05 }}
+                className="flex items-center gap-3 rounded-lg border border-border bg-background/40 p-3"
+              >
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/15 text-xs font-bold text-amber-700 dark:text-amber-400">
+                  {i + 1}
+                </div>
+                <InitialsAvatar name={s.name} color={s.avatarColor} size="sm" />
+                <div className="flex-1 min-w-0">
+                  <div className="truncate text-sm font-medium">{s.name}</div>
+                  <div className="text-[11px] text-muted-foreground">{s.className} • {s.rollNo}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-semibold text-emerald-600">{s.attendanceRate}%</div>
+                  <div className="text-[10px] text-muted-foreground">attendance</div>
+                </div>
+              </motion.li>
+            ))}
+          </ul>
+        </DashCard>
+
+        <DashCard className="p-6">
+          <SectionTitle title="Low attendance" action={<button className="text-xs text-rose-600 hover:underline">Send alerts</button>} />
+          <ul className="space-y-2">
+            {adminStudents.filter(s => s.status === "at_risk").map((s, i) => (
+              <motion.li
+                key={s.id}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.05 }}
+                className="flex items-center gap-3 rounded-lg border border-rose-500/20 bg-rose-500/5 p-3"
+              >
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-500/15 text-xs font-bold text-rose-600">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                </div>
+                <InitialsAvatar name={s.name} color={s.avatarColor} size="sm" />
+                <div className="flex-1 min-w-0">
+                  <div className="truncate text-sm font-medium">{s.name}</div>
+                  <div className="text-[11px] text-muted-foreground">{s.className} • {s.rollNo}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-semibold text-rose-600">{s.attendanceRate}%</div>
+                  <div className="text-[10px] text-muted-foreground">below 75%</div>
+                </div>
+              </motion.li>
+            ))}
+          </ul>
+        </DashCard>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Attendance heatmap (CSS grid, deterministic data)
+// ─────────────────────────────────────────────────────────────
+function AttendanceHeatmap() {
+  // Deterministic 7×28 grid (4 weeks × 7 days × institute avg)
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const cells: number[] = [];
+  let seed = 42;
+  for (let i = 0; i < 28; i++) {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    cells.push(70 + (seed >> 8) % 30); // 70-99
+  }
+
+  const color = (v: number) => {
+    if (v >= 95) return "bg-emerald-500";
+    if (v >= 90) return "bg-emerald-400";
+    if (v >= 85) return "bg-emerald-300";
+    if (v >= 80) return "bg-amber-400";
+    if (v >= 75) return "bg-amber-500";
+    return "bg-rose-500";
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex gap-1">
+        <div className="w-10 shrink-0" />
+        <div className="flex flex-1 gap-1">
+          {["W1", "W2", "W3", "W4"].map((w) => (
+            <div key={w} className="flex-1 text-center text-[10px] font-medium text-muted-foreground">{w}</div>
+          ))}
+        </div>
+      </div>
+      {days.map((d, di) => (
+        <div key={d} className="flex items-center gap-1">
+          <div className="w-10 shrink-0 text-[11px] font-medium text-muted-foreground">{d}</div>
+          <div className="flex flex-1 gap-1">
+            {Array.from({ length: 4 }).map((_, ci) => {
+              const idx = ci * 7 + di;
+              const v = cells[idx];
+              return (
+                <div
+                  key={ci}
+                  className={cn("group relative flex-1 aspect-square rounded-md transition-transform hover:scale-110", color(v))}
+                  title={`${d} W${ci + 1}: ${v}%`}
+                />
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-[10px] text-muted-foreground">
+        Less
+        <div className="h-2.5 w-2.5 rounded bg-rose-500" />
+        <div className="h-2.5 w-2.5 rounded bg-amber-500" />
+        <div className="h-2.5 w-2.5 rounded bg-emerald-300" />
+        <div className="h-2.5 w-2.5 rounded bg-emerald-400" />
+        <div className="h-2.5 w-2.5 rounded bg-emerald-500" />
+        More
+      </div>
     </div>
   );
 }
@@ -846,33 +1266,109 @@ function Analytics() {
 // Reports + Settings
 // ─────────────────────────────────────────────────────────────
 function Reports() {
+  const reportTypes = [
+    { t: "Daily attendance summary", d: "Class-wise present/absent counts with timestamps.", icon: <ClipboardCheck className="h-4 w-4" />, color: "bg-emerald-500/10 text-emerald-600" },
+    { t: "Monthly attendance sheet", d: "Student × day grid for the whole month. Printable.", icon: <Calendar className="h-4 w-4" />, color: "bg-purple-500/10 text-purple-600" },
+    { t: "At-risk students report", d: "Students below 75% attendance with intervention status.", icon: <AlertTriangle className="h-4 w-4" />, color: "bg-rose-500/10 text-rose-600" },
+    { t: "Teacher performance", d: "Per-teacher attendance rate, classes handled, students taught.", icon: <BookOpen className="h-4 w-4" />, color: "bg-amber-500/10 text-amber-600" },
+    { t: "Parent portal report", d: "PDF for parents showing their child's monthly attendance.", icon: <FileText className="h-4 w-4" />, color: "bg-sky-500/10 text-sky-600" },
+    { t: "GST invoice export", d: "All GST-compliant invoices for the selected period.", icon: <FileText className="h-4 w-4" />, color: "bg-zinc-500/10 text-zinc-600" },
+  ];
+  const [selected, setSelected] = useState<string | null>(null);
+  const formats = ["PDF", "Excel", "CSV", "Print", "Email", "Share"];
+  const scopes = ["Student", "Teacher", "Class", "Institute", "Monthly", "Weekly", "Yearly"];
+
   return (
     <div className="space-y-6">
       <PageHeader title="Reports" subtitle="Institute-level reports for management, parents, and audits." action={<Button size="sm"><Plus className="h-4 w-4" />New report</Button>} />
+
+      {/* Report types grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {[
-          { t: "Daily attendance summary", d: "Class-wise present/absent counts with timestamps.", icon: <ClipboardCheck className="h-4 w-4" />, color: "bg-emerald-500/10 text-emerald-600" },
-          { t: "Monthly attendance sheet", d: "Student × day grid for the whole month. Printable.", icon: <Calendar className="h-4 w-4" />, color: "bg-purple-500/10 text-purple-600" },
-          { t: "At-risk students report", d: "Students below 75% attendance with intervention status.", icon: <AlertTriangle className="h-4 w-4" />, color: "bg-rose-500/10 text-rose-600" },
-          { t: "Teacher performance", d: "Per-teacher attendance rate, classes handled, students taught.", icon: <BookOpen className="h-4 w-4" />, color: "bg-amber-500/10 text-amber-600" },
-          { t: "Parent portal report", d: "PDF for parents showing their child's monthly attendance.", icon: <FileText className="h-4 w-4" />, color: "bg-sky-500/10 text-sky-600" },
-          { t: "GST invoice export", d: "All GST-compliant invoices for the selected period.", icon: <FileText className="h-4 w-4" />, color: "bg-zinc-500/10 text-zinc-600" },
-        ].map((r, i) => (
+        {reportTypes.map((r, i) => (
           <motion.div
             key={r.t}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04 }}
             whileHover={{ y: -2 }}
-            className="cursor-pointer rounded-2xl border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift"
-            onClick={() => toast.success(`Generating "${r.t}"...`)}
+            onClick={() => setSelected(r.t === selected ? null : r.t)}
+            className={cn(
+              "cursor-pointer rounded-2xl border bg-card p-5 shadow-soft transition-all",
+              selected === r.t ? "border-primary shadow-glow" : "border-border hover:shadow-lift"
+            )}
           >
             <div className={cn("flex h-10 w-10 items-center justify-center rounded-xl", r.color)}>{r.icon}</div>
             <h3 className="mt-3 text-sm font-semibold">{r.t}</h3>
             <p className="mt-1 text-xs text-muted-foreground">{r.d}</p>
+            {selected === r.t && (
+              <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                <CheckCircle2 className="h-3 w-3" /> Selected
+              </div>
+            )}
           </motion.div>
         ))}
       </div>
+
+      {/* Export panel (slides in when a report is selected) */}
+      <AnimatePresence>
+        {selected && (
+          <motion.div
+            key="export-panel"
+            initial={{ opacity: 0, y: 12, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: "auto" }}
+            exit={{ opacity: 0, y: -12, height: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <DashCard className="p-6">
+              <SectionTitle
+                title={`Export — ${selected}`}
+                action={<button onClick={() => setSelected(null)} className="text-xs text-muted-foreground hover:text-foreground"><X className="h-3.5 w-3.5" /></button>}
+              />
+
+              {/* Scope */}
+              <div className="mb-4">
+                <label className="text-xs font-medium text-muted-foreground">Scope</label>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {scopes.map((s) => (
+                    <button key={s} className="rounded-full border border-border bg-background/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:border-primary hover:text-foreground">
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Format options */}
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Export format</label>
+                <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                  {formats.map((f) => {
+                    const icons: Record<string, React.ReactNode> = {
+                      PDF: <FileText className="h-4 w-4" />,
+                      Excel: <FileText className="h-4 w-4" />,
+                      CSV: <FileText className="h-4 w-4" />,
+                      Print: <FileText className="h-4 w-4" />,
+                      Email: <Bell className="h-4 w-4" />,
+                      Share: <Share2 className="h-4 w-4" />,
+                    };
+                    return (
+                      <button
+                        key={f}
+                        onClick={() => toast.success(`Exporting "${selected}" as ${f}...`)}
+                        className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-background/40 p-3 text-xs font-medium text-muted-foreground transition-all hover:border-primary hover:text-foreground hover:shadow-soft"
+                      >
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          {icons[f]}
+                        </div>
+                        {f}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </DashCard>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -906,6 +1402,32 @@ function SettingsPage() {
           </motion.div>
         ))}
       </div>
+      <SessionsCard />
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// QR Placeholder — visual QR pattern derived from code string
+// (deterministic — no Math.random to avoid hydration mismatch)
+// ─────────────────────────────────────────────────────────────
+function QRPlaceholder({ code }: { code: string }) {
+  // Hash the code into a deterministic 21x21 pattern
+  const cells: boolean[] = [];
+  let hash = 0;
+  for (let i = 0; i < code.length; i++) {
+    hash = ((hash << 5) - hash + code.charCodeAt(i)) | 0;
+  }
+  for (let i = 0; i < 441; i++) {
+    hash = (hash * 1103515245 + 12345) & 0x7fffffff;
+    cells.push((hash >> 16) % 2 === 0);
+  }
+
+  return (
+    <div className="grid grid-cols-[repeat(21,1fr)] gap-0" style={{ width: 180, height: 180 }}>
+      {cells.map((on, i) => (
+        <div key={i} className={on ? "bg-black" : "bg-white"} />
+      ))}
     </div>
   );
 }

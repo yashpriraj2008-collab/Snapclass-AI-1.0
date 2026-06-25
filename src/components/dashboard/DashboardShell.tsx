@@ -3,11 +3,12 @@
 import { motion, AnimatePresence } from "framer-motion";
 import {
   GraduationCap, ChevronLeft, ChevronRight, X, Crown, Shield,
-  BookOpen, LogOut, Search, Bell, Moon, Sun, Menu,
+  BookOpen, LogOut, Search, Bell, Moon, Sun, Menu, Users2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/store";
 import { navFor, roleMeta, type NavItem } from "./shared/nav-config";
+import { AIChatbot } from "./shared/AIChatbot";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
@@ -20,7 +21,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     theme, toggleTheme, logout,
   } = useAppStore();
 
-  const role = (useAppStore((s) => s.role) ?? "founder") as "founder" | "admin" | "teacher" | "student";
+  const role = (useAppStore((s) => s.role) ?? "founder") as "founder" | "admin" | "teacher" | "student" | "parent";
+  const user = useAppStore((s) => s.user);
   const [search, setSearch] = useState("");
   const nav = navFor(role);
   const meta = roleMeta[role];
@@ -146,10 +148,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 {role === "admin" && <Shield className="h-3.5 w-3.5" />}
                 {role === "teacher" && <BookOpen className="h-3.5 w-3.5" />}
                 {role === "student" && <GraduationCap className="h-3.5 w-3.5" />}
+                {role === "parent" && <Users2 className="h-3.5 w-3.5" />}
               </div>
               <div className="hidden text-left sm:block">
-                <div className="text-xs font-semibold capitalize">
-                  {role === "founder" ? "Yash Praj" : role === "admin" ? "Admin" : role === "teacher" ? "Dr. Anil" : "Aarav Mehta"}
+                <div className="text-xs font-semibold">
+                  {user?.name ?? "Guest"}
                 </div>
                 <div className="text-[10px] capitalize text-muted-foreground">{role}</div>
               </div>
@@ -170,6 +173,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </motion.div>
         </main>
       </div>
+
+      {/* Floating AI assistant — available on every dashboard */}
+      <AIChatbot />
     </motion.div>
   );
 }

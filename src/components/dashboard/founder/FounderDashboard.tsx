@@ -18,17 +18,21 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { NotificationsPage, PaymentsPage, AIUsagePage, SessionsCard } from "../shared/ExtraPages";
 
 export function FounderDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
-    | "overview" | "institutes" | "subscriptions" | "access-codes" | "reports" | "settings";
+    | "overview" | "institutes" | "subscriptions" | "access-codes" | "payments" | "ai-usage" | "reports" | "notifications" | "settings";
 
   switch (page) {
     case "overview": return <Overview />;
     case "institutes": return <Institutes />;
     case "subscriptions": return <Subscriptions />;
     case "access-codes": return <AccessCodes />;
+    case "payments": return <PaymentsPage />;
+    case "ai-usage": return <AIUsagePage />;
     case "reports": return <Reports />;
+    case "notifications": return <NotificationsPage roleLabel="founder" />;
     case "settings": return <SettingsPage />;
     default: return <Overview />;
   }
@@ -622,6 +626,8 @@ function SettingsPage() {
           <Button variant="outline" size="sm">Reset password</Button>
         </div>
       </DashCard>
+
+      <SessionsCard />
     </div>
   );
 }
