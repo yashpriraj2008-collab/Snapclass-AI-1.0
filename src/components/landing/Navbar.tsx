@@ -55,7 +55,7 @@ export function Navbar() {
               className="flex items-center gap-2.5"
               aria-label="SnapClass AI home"
             >
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-glow">
+              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient shadow-glow">
                 <GraduationCap className="h-5 w-5 text-white" />
               </div>
               <div className="flex flex-col leading-none">

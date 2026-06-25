@@ -20,7 +20,7 @@ export default function Loading() {
           <motion.div
             animate={{ scale: [1, 1.15, 1] }}
             transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient"
           >
             <svg className="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none">
               <path d="M22 10v6M2 10l10-5 10 5-10 5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

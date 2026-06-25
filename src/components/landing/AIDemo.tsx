@@ -327,7 +327,7 @@ function FaceBox({
       transition={{ duration: 0.3, delay }}
       className={cn(
         "absolute h-24 w-20 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2",
-        matched ? "border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.4)]" : "border-primary/70"
+        matched ? "border-indigo-400 shadow-[0_0_20px_rgba(99,102,241,0.4)]" : "border-primary/70"
       )}
       style={{ left: x, top: y }}
     >
@@ -341,7 +341,7 @@ function FaceBox({
       <div
         className={cn(
           "absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md px-2 py-0.5 text-[10px] font-semibold shadow-lg backdrop-blur",
-          matched ? "bg-emerald-500 text-white" : "bg-primary text-primary-foreground"
+          matched ? "bg-indigo-500 text-white" : "bg-primary text-primary-foreground"
         )}
       >
         {label} • {confidence}%

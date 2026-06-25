@@ -6,11 +6,11 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
       <div className="w-full max-w-md text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-glow">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient shadow-glow">
           <GraduationCap className="h-8 w-8 text-white" />
         </div>
 
-        <p className="mt-8 bg-gradient-to-r from-emerald-500 to-emerald-700 bg-clip-text text-7xl font-bold tracking-tight text-transparent sm:text-8xl">
+        <p className="mt-8 text-gradient text-7xl font-bold tracking-tight sm:text-8xl">
           404
         </p>
 

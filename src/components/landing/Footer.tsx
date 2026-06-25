@@ -67,7 +67,7 @@ export function Footer() {
           {/* Brand block */}
           <div className="lg:col-span-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient">
                 <GraduationCap className="h-5 w-5 text-white" />
               </div>
               <div>

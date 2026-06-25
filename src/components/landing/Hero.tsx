@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, PlayCircle, Sparkles, TrendingUp, Users, GraduationCap, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/store";
-import { AnimatedCounter } from "@/lib/motion";
+import { AnimatedCounter, MouseGlow } from "@/lib/motion";
 import { landingStats } from "@/lib/mock-data";
 
 const statIcons: Record<number, React.ReactNode> = {
@@ -19,13 +19,17 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-24">
-      {/* Mesh background */}
+      {/* Mesh + grid background */}
       <div className="absolute inset-0 -z-10 bg-mesh" />
       <div className="absolute inset-0 -z-10 bg-grid opacity-50" />
 
-      {/* Glow orbs */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[40rem] w-[60rem] -translate-x-1/2 rounded-full bg-primary/15 blur-[120px]" />
-      <div className="pointer-events-none absolute top-20 right-10 -z-10 h-72 w-72 rounded-full bg-purple-500/10 blur-[80px]" />
+      {/* Floating gradient blobs */}
+      <div className="blob -top-20 left-10 h-72 w-72 bg-indigo-500/30" style={{ animationDelay: "0s" }} />
+      <div className="blob top-40 right-20 h-80 w-80 bg-violet-500/25" style={{ animationDelay: "-7s" }} />
+      <div className="blob bottom-0 left-1/3 h-64 w-64 bg-pink-500/20" style={{ animationDelay: "-14s" }} />
+
+      {/* Mouse glow follower */}
+      <MouseGlow />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* Announcement pill */}
@@ -35,7 +39,7 @@ export function Hero() {
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1.5 text-xs font-medium shadow-soft backdrop-blur"
         >
-          <span className="flex h-5 items-center rounded-full bg-primary/15 px-2 text-[10px] font-semibold uppercase tracking-wide text-primary">
+          <span className="flex h-5 items-center rounded-full bg-brand-gradient px-2 text-[10px] font-semibold uppercase tracking-wide text-white">
             New
           </span>
           <span className="text-muted-foreground">
@@ -44,14 +48,14 @@ export function Hero() {
           <ArrowRight className="h-3 w-3 text-muted-foreground" />
         </motion.div>
 
-        {/* Headline */}
+        {/* Headline with animated gradient */}
         <motion.h1
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto max-w-4xl text-balance text-center text-4xl font-semibold tracking-tight sm:text-6xl md:text-7xl"
         >
-          The modern OS for <span className="text-gradient">schools &amp; coaching</span> institutes
+          The modern OS for <span className="text-gradient animate-gradient">schools &amp; coaching</span> institutes
         </motion.h1>
 
         {/* Subhead */}
@@ -73,14 +77,16 @@ export function Hero() {
           transition={{ duration: 0.6, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
           className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
         >
-          <Button
-            size="lg"
+          <button
             onClick={() => goAuth("founder")}
-            className="w-full sm:w-auto"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md px-6 text-sm font-medium text-white shadow-glow transition-all hover:scale-[1.02] active:scale-[0.98] hover:opacity-90 sm:w-auto"
+            style={{
+              backgroundImage: "linear-gradient(135deg, var(--brand-indigo) 0%, var(--brand-violet) 50%, var(--brand-pink) 100%)",
+            }}
           >
             Start 14-day free trial
             <ArrowRight className="h-4 w-4" />
-          </Button>
+          </button>
           <Button
             size="lg"
             variant="outline"
@@ -116,8 +122,8 @@ export function Hero() {
           transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
           className="relative mx-auto mt-14 max-w-5xl"
         >
-          {/* Glow under mockup */}
-          <div className="absolute -inset-x-10 -bottom-10 top-10 -z-10 rounded-[2rem] bg-gradient-to-b from-primary/20 via-primary/5 to-transparent blur-2xl" />
+          {/* Gradient glow under mockup */}
+          <div className="absolute -inset-x-10 -bottom-10 top-10 -z-10 rounded-[2rem] bg-brand-gradient opacity-20 blur-3xl" />
 
           <HeroMockup />
         </motion.div>
@@ -156,14 +162,14 @@ export function Hero() {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Hero dashboard mockup — floating glass preview
+// Hero dashboard mockup — floating glass preview with gradient accents
 // ─────────────────────────────────────────────────────────────
 function HeroMockup() {
   return (
     <motion.div
       animate={{ y: [0, -6, 0] }}
       transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-      className="relative rounded-2xl border border-border/80 bg-card p-2 shadow-lift backdrop-blur sm:rounded-3xl sm:p-3"
+      className="relative rounded-2xl border border-border/80 bg-card p-2 shadow-3d backdrop-blur sm:rounded-3xl sm:p-3"
     >
       {/* Top browser bar */}
       <div className="flex items-center justify-between px-3 py-2">
@@ -184,7 +190,7 @@ function HeroMockup() {
         {/* Sidebar */}
         <aside className="hidden flex-col gap-1 rounded-lg border border-border bg-card p-3 sm:col-span-3 sm:flex">
           <div className="mb-2 flex items-center gap-2 px-2">
-            <div className="h-6 w-6 rounded-md bg-gradient-to-br from-emerald-500 to-emerald-700" />
+            <div className="h-6 w-6 rounded-md bg-brand-gradient" />
             <span className="text-xs font-semibold">Founder</span>
           </div>
           {["Overview", "Institutes", "Subscriptions", "Access codes", "Reports"].map((item, i) => (
@@ -231,15 +237,15 @@ function HeroMockup() {
             <div className="rounded-lg border border-border bg-card p-3">
               <div className="mb-1.5 text-[11px] font-semibold">Subscription mix</div>
               <div className="flex h-2 overflow-hidden rounded-full">
-                <div className="bg-emerald-500" style={{ width: "41%" }} />
-                <div className="bg-purple-500" style={{ width: "33%" }} />
-                <div className="bg-amber-500" style={{ width: "20%" }} />
-                <div className="bg-rose-500" style={{ width: "6%" }} />
+                <div className="bg-indigo-500" style={{ width: "41%" }} />
+                <div className="bg-violet-500" style={{ width: "33%" }} />
+                <div className="bg-pink-500" style={{ width: "20%" }} />
+                <div className="bg-amber-500" style={{ width: "6%" }} />
               </div>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-muted-foreground">
-                <span><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />Starter 41%</span>
-                <span><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-purple-500" />Growth 33%</span>
-                <span><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-500" />Scale 20%</span>
+                <span><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-indigo-500" />Starter 41%</span>
+                <span><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-violet-500" />Growth 33%</span>
+                <span><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-pink-500" />Scale 20%</span>
               </div>
             </div>
             <div className="rounded-lg border border-border bg-card p-3">
@@ -280,15 +286,15 @@ function RevenueChartMini() {
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-16 w-full">
       <defs>
         <linearGradient id="heroGrad" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="oklch(0.62 0.13 162)" stopOpacity="0.3" />
-          <stop offset="100%" stopColor="oklch(0.62 0.13 162)" stopOpacity="0" />
+          <stop offset="0%" stopColor="oklch(0.55 0.22 277)" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="oklch(0.55 0.22 277)" stopOpacity="0" />
         </linearGradient>
       </defs>
       <polygon points={area} fill="url(#heroGrad)" />
       <polyline
         points={points}
         fill="none"
-        stroke="oklch(0.62 0.13 162)"
+        stroke="oklch(0.55 0.22 277)"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"

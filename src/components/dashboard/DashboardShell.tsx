@@ -208,7 +208,7 @@ function SidebarContent({
           className="flex items-center gap-2.5"
           aria-label={collapsed ? "Expand" : "SnapClass AI"}
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-glow">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient shadow-glow">
             <GraduationCap className="h-5 w-5 text-white" />
           </div>
           {!collapsed && (

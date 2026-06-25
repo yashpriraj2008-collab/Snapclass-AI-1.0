@@ -175,7 +175,7 @@ export function AuthScreen() {
             Back to home
           </button>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-gradient">
               <Logo className="h-4 w-4 text-white" />
             </div>
             <span className="text-sm font-semibold">
@@ -536,7 +536,7 @@ export function AuthScreen() {
       </div>
 
       {/* Right side — visual panel */}
-      <div className="relative hidden w-[44%] overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-zinc-900 lg:block">
+      <div className="relative hidden w-[44%] overflow-hidden bg-gradient-to-br from-indigo-700 via-violet-800 to-zinc-900 lg:block">
         {/* Decorative grid */}
         <div className="absolute inset-0 opacity-10" style={{
           backgroundImage: "linear-gradient(rgba(255,255,255,0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.4) 1px, transparent 1px)",
@@ -545,13 +545,13 @@ export function AuthScreen() {
 
         {/* Glow orbs */}
         <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-violet-400/20 blur-3xl" />
 
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
           {/* Top brand */}
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 pulse-dot" />
+              <span className="h-1.5 w-1.5 rounded-full bg-violet-300 pulse-dot" />
               Trusted by 142+ institutes
             </div>
             <h2 className="mt-8 text-balance text-4xl font-semibold leading-tight tracking-tight">
@@ -567,7 +567,7 @@ export function AuthScreen() {
           <div className="grid grid-cols-3 gap-4">
             {sideStats.map((s) => (
               <div key={s.label} className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-                <div className="text-emerald-300">{s.icon}</div>
+                <div className="text-violet-300">{s.icon}</div>
                 <div className="mt-2 text-2xl font-semibold tabular-nums">{s.label}</div>
                 <div className="text-xs text-white/60">{s.sublabel}</div>
               </div>
@@ -588,7 +588,7 @@ export function AuthScreen() {
               attendance alone saves 6 hours per teacher per week.&rdquo;
             </p>
             <div className="mt-3 flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-400 text-xs font-semibold text-emerald-900">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-400 text-xs font-semibold text-violet-900">
                 AM
               </div>
               <div>

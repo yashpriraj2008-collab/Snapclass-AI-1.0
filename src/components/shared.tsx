@@ -3,10 +3,10 @@
 import { motion } from "framer-motion";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AnimatedCounter } from "@/lib/motion";
+import { AnimatedCounter, hoverLift } from "@/lib/motion";
 import type { Metric } from "@/lib/mock-data";
 
-// ── Glass Card ─────────────────────────────────────────────────
+// ── Glass Card — premium glassmorphism with hover depth ────────
 export function GlassCard({
   children,
   className,
@@ -21,7 +21,7 @@ export function GlassCard({
   return (
     <motion.div
       onClick={onClick}
-      whileHover={hover ? { y: -2, transition: { duration: 0.2 } } : undefined}
+      {...(hover ? hoverLift : {})}
       className={cn(
         "glass rounded-2xl shadow-soft",
         hover && "transition-shadow hover:shadow-lift",
@@ -34,7 +34,7 @@ export function GlassCard({
   );
 }
 
-// ── Metric Card ────────────────────────────────────────────────
+// ── Metric Card — premium with gradient accent + 3D hover ──────
 export function MetricCard({ metric, index = 0 }: { metric: Metric; index?: number }) {
   const TrendIcon =
     metric.trend === "up" ? TrendingUp : metric.trend === "down" ? TrendingDown : Minus;
@@ -45,7 +45,7 @@ export function MetricCard({ metric, index = 0 }: { metric: Metric; index?: numb
       ? "text-rose-600 bg-rose-500/10"
       : "text-muted-foreground bg-muted";
 
-  // For churn-style "down is good" metrics (suffix is %, trend down)
+  // For churn-style "down is good" metrics
   const isInverseGood = metric.trend === "down" && metric.label.toLowerCase().includes("churn");
 
   return (
@@ -53,8 +53,12 @@ export function MetricCard({ metric, index = 0 }: { metric: Metric; index?: numb
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-soft transition-all hover:shadow-lift hover:-translate-y-0.5"
+      whileHover={{ y: -4, transition: { type: "spring", stiffness: 400, damping: 25 } }}
+      className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-soft transition-all hover:shadow-lift"
     >
+      {/* Gradient accent — top-left glow on hover */}
+      <div className="pointer-events-none absolute -left-12 -top-12 h-32 w-32 rounded-full bg-brand-radial opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
+
       {/* Sparkline backdrop */}
       <Sparkline data={metric.spark} className="absolute inset-x-0 bottom-0 h-16 opacity-[0.07]" />
 
@@ -117,8 +121,8 @@ export function Sparkline({
   const isUp = data[data.length - 1] >= data[0];
   const color = stroke
     ? isUp
-      ? "oklch(0.62 0.13 162)"
-      : "oklch(0.58 0.21 25)"
+      ? "oklch(0.55 0.22 277)"  // brand indigo for up
+      : "oklch(0.58 0.21 25)"   // rose for down
     : "currentColor";
 
   return (
@@ -242,16 +246,16 @@ export function StatusBadge({
 }) {
   const map: Record<string, string> = {
     active: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-    trial: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
+    trial: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400",
     past_due: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
     churned: "bg-rose-500/10 text-rose-700 dark:text-rose-400",
-    invited: "bg-purple-500/10 text-purple-700 dark:text-purple-400",
+    invited: "bg-violet-500/10 text-violet-700 dark:text-violet-400",
     paused: "bg-zinc-500/10 text-zinc-700 dark:text-zinc-400",
     excellent: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
     at_risk: "bg-rose-500/10 text-rose-700 dark:text-rose-400",
     completed: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
     in_progress: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
-    upcoming: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
+    upcoming: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400",
     present: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
     absent: "bg-rose-500/10 text-rose-700 dark:text-rose-400",
     late: "bg-amber-500/10 text-amber-700 dark:text-amber-400",

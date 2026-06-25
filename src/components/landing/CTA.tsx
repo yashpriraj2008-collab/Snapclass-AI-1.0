@@ -16,7 +16,7 @@ export function CTA() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-emerald-600 to-emerald-800 p-10 shadow-lift sm:p-16"
+          className="relative overflow-hidden rounded-3xl border border-border bg-brand-gradient p-10 shadow-3d sm:p-16"
         >
           {/* Decorative grid */}
           <div className="absolute inset-0 opacity-10" style={{

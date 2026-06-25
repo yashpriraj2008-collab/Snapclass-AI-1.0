@@ -81,7 +81,7 @@ export function PWAInstaller() {
             <X className="h-4 w-4" />
           </button>
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-white">
               <GraduationCap className="h-5 w-5" />
             </div>
             <div className="flex-1">

@@ -65,13 +65,13 @@ export function AIChatbot() {
             exit={{ scale: 0, opacity: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 20 }}
             onClick={() => setOpen(true)}
-            className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-glow hover:scale-105 transition-transform"
+            className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gradient text-white shadow-glow hover:scale-105 transition-transform"
             aria-label="Open SnapBot AI assistant"
           >
             <Sparkles className="h-6 w-6" />
             <span className="absolute -top-1 -right-1 flex h-3 w-3">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
-              <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-300 opacity-75" />
+              <span className="relative inline-flex h-3 w-3 rounded-full bg-indigo-500" />
             </span>
           </motion.button>
         )}
@@ -89,7 +89,7 @@ export function AIChatbot() {
             className="fixed bottom-5 right-5 z-50 flex h-[560px] w-[calc(100vw-2.5rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-lift"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-border bg-gradient-to-br from-emerald-500 to-emerald-700 px-4 py-3 text-white">
+            <div className="flex items-center justify-between border-b border-border bg-brand-gradient px-4 py-3 text-white">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 backdrop-blur">
                   <Sparkles className="h-4 w-4" />
@@ -125,7 +125,7 @@ export function AIChatbot() {
                     <div className={cn(
                       "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold",
                       m.role === "ai"
-                        ? "bg-gradient-to-br from-emerald-500 to-emerald-700 text-white"
+                        ? "bg-brand-gradient text-white"
                         : "bg-muted text-muted-foreground"
                     )}>
                       {m.role === "ai" ? <Sparkles className="h-3.5 w-3.5" /> : "You"}
@@ -147,7 +147,7 @@ export function AIChatbot() {
                     animate={{ opacity: 1, y: 0 }}
                     className="flex gap-2"
                   >
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 text-white">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white">
                       <Sparkles className="h-3.5 w-3.5" />
                     </div>
                     <div className="rounded-2xl rounded-tl-sm bg-muted px-4 py-3">

@@ -1,11 +1,13 @@
 "use client";
 
 import { motion, type Variants } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 
 // ── Spring + easing presets ─────────────────────────────────────
 export const spring = { type: "spring" as const, stiffness: 380, damping: 30 };
 export const softSpring = { type: "spring" as const, stiffness: 220, damping: 26 };
 export const easeOut = [0.16, 1, 0.3, 1] as const;
+export const easeInOut = [0.65, 0, 0.35, 1] as const;
 
 // ── Variants ────────────────────────────────────────────────────
 export const fadeUp: Variants = {
@@ -28,6 +30,11 @@ export const slideInRight: Variants = {
   visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: easeOut } },
 };
 
+export const slideInLeft: Variants = {
+  hidden: { opacity: 0, x: -20 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: easeOut } },
+};
+
 export const stagger: Variants = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.06, delayChildren: 0.04 } },
@@ -36,6 +43,25 @@ export const stagger: Variants = {
 export const staggerFast: Variants = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.03 } },
+};
+
+// ── Premium hover lift (for cards) ──────────────────────────────
+export const hoverLift = {
+  whileHover: {
+    y: -4,
+    transition: { type: "spring" as const, stiffness: 400, damping: 25 },
+  },
+  whileTap: {
+    y: -2,
+    transition: { type: "spring" as const, stiffness: 500, damping: 30 },
+  },
+};
+
+// ── Button tap scale ────────────────────────────────────────────
+export const buttonTap = {
+  whileHover: { scale: 1.02 },
+  whileTap: { scale: 0.98 },
+  transition: { type: "spring" as const, stiffness: 400, damping: 17 },
 };
 
 // ── Page transition wrapper ─────────────────────────────────────
@@ -80,8 +106,6 @@ export function AnimatedCounter({
     </motion.span>
   );
 }
-
-import { useEffect, useRef, useState } from "react";
 
 function CounterInner({
   value,
@@ -136,5 +160,78 @@ function CounterInner({
       {formatted}
       {suffix}
     </span>
+  );
+}
+
+// ── 3D Tilt card (mouse parallax) ───────────────────────────────
+export function TiltCard({
+  children,
+  className = "",
+  intensity = 8,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  intensity?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transform = `perspective(1000px) rotateY(${x * intensity}deg) rotateX(${-y * intensity}deg) translateZ(8px)`;
+  };
+
+  const handleMouseLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transform = "perspective(1000px) rotateY(0deg) rotateX(0deg) translateZ(0px)";
+  };
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={className}
+      style={{
+        transformStyle: "preserve-3d",
+        transition: "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// ── Mouse glow follower (for hero sections) ──────────────────────
+export function MouseGlow({ className = "" }: { className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const parent = el.parentElement;
+    if (!parent) return;
+
+    const onMove = (e: MouseEvent) => {
+      const rect = parent.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      el.style.background = `radial-gradient(400px circle at ${x}px ${y}px, oklch(0.55 0.22 277 / 0.08), transparent 60%)`;
+    };
+
+    parent.addEventListener("mousemove", onMove);
+    return () => parent.removeEventListener("mousemove", onMove);
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`pointer-events-none absolute inset-0 transition-opacity ${className}`}
+      aria-hidden="true"
+    />
   );
 }
