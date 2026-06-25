@@ -14,7 +14,17 @@ export function AIDemo() {
   const [scanState, setScanState] = useState<ScanState>("idle");
   const [matchedCount, setMatchedCount] = useState(0);
   const [presentList, setPresentList] = useState<string[]>([]);
+  const [clock, setClock] = useState<string>(""); // empty on SSR, fills on client mount
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Tick the clock only after mount — avoids SSR/CSR hydration mismatch
+  useEffect(() => {
+    const update = () =>
+      setClock(new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
+    update();
+    const id = setInterval(update, 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   const total = attendanceRoster.filter((r) => r.status !== "absent").length;
 
@@ -85,7 +95,7 @@ export function AIDemo() {
                 <div className="flex items-center gap-3 text-xs">
                   <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                     <Clock className="h-3.5 w-3.5" />
-                    {new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+                    {clock || "--:--"}
                   </span>
                   {scanState === "scanning" && (
                     <motion.span
@@ -260,7 +270,7 @@ export function AIDemo() {
                             <div className="flex-1 min-w-0">
                               <div className="truncate text-sm font-medium">{name}</div>
                               <div className="text-[11px] text-muted-foreground">
-                                Confidence {(95 + Math.random() * 4.5).toFixed(1)}%
+                                Confidence {(96 + (i % 4) * 0.9).toFixed(1)}%
                               </div>
                             </div>
                             <CheckCircle2 className="h-4 w-4 text-emerald-500" />

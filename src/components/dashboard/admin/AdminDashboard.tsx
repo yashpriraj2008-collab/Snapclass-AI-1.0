@@ -444,6 +444,12 @@ function Attendance() {
   const [roster, setRoster] = useState(attendanceRoster);
   const [scanning, setScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
+  const [todayLabel, setTodayLabel] = useState<string>("");
+
+  // Format date only after mount — avoids SSR/CSR hydration mismatch
+  useEffect(() => {
+    setTodayLabel(new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" }));
+  }, []);
 
   const toggleStatus = (id: string) => {
     setRoster(prev => prev.map(r => r.id === id ? {
@@ -478,7 +484,7 @@ function Attendance() {
     <div className="space-y-6">
       <PageHeader
         title="Attendance"
-        subtitle={`Class ${selectedClass} • ${new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" })}`}
+        subtitle={`Class ${selectedClass}${todayLabel ? " • " + todayLabel : ""}`}
         action={
           <div className="flex gap-2">
             <Button variant="outline" size="sm"><Calendar className="h-4 w-4" />Change date</Button>

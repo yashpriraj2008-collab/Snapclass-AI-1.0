@@ -3,6 +3,9 @@
 import { GraduationCap, Twitter, Github, Linkedin, Youtube, Mail } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 
+// Static at module load — stable across SSR & CSR, no hydration mismatch
+const CURRENT_YEAR = 2026;
+
 const sections = [
   {
     title: "Product",
@@ -126,7 +129,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} SnapClass AI. All rights reserved. Made in India.
+            © {CURRENT_YEAR} SnapClass AI. All rights reserved. Made in India.
           </p>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
