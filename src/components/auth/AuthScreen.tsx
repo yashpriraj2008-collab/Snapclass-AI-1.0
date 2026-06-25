@@ -76,7 +76,9 @@ const sideStats = [
 ];
 
 export function AuthScreen() {
-  const { role: initialRole, goLanding, goDashboard } = useAppStore();
+  const initialRole = useAppStore((s) => s.role);
+  const goLanding = useAppStore((s) => s.goLanding);
+  const goDashboard = useAppStore((s) => s.goDashboard);
   const [activeRole, setActiveRole] = useState<Role>(() => {
     // Lazy init — read remembered role once, no effect cascade
     if (typeof window !== "undefined") {

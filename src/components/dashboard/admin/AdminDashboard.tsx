@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Users, BookOpen, GraduationCap, ClipboardCheck, BarChart3, FileText,
@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { NotificationsPage, SessionsCard } from "../shared/ExtraPages";
+import { useDebounce } from "@/lib/hooks/useDebounce";
 
 export function AdminDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
@@ -155,10 +156,11 @@ function Overview() {
 // ─────────────────────────────────────────────────────────────
 function Teachers() {
   const [search, setSearch] = useState("");
-  const filtered = adminTeachers.filter(t =>
-    t.name.toLowerCase().includes(search.toLowerCase()) ||
-    t.email.toLowerCase().includes(search.toLowerCase())
-  );
+  const debouncedSearch = useDebounce(search, 200);
+  const filtered = useMemo(() => adminTeachers.filter(t =>
+    t.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+    t.email.toLowerCase().includes(debouncedSearch.toLowerCase())
+  ), [debouncedSearch]);
 
   return (
     <div className="space-y-6">
@@ -241,11 +243,12 @@ function Teachers() {
 function Students() {
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState<string>("all");
-  const classes = Array.from(new Set(adminStudents.map(s => s.className)));
-  const filtered = adminStudents.filter(s =>
+  const debouncedSearch = useDebounce(search, 200);
+  const classes = useMemo(() => Array.from(new Set(adminStudents.map(s => s.className))), []);
+  const filtered = useMemo(() => adminStudents.filter(s =>
     (classFilter === "all" || s.className === classFilter) &&
-    (s.name.toLowerCase().includes(search.toLowerCase()) || s.rollNo.toLowerCase().includes(search.toLowerCase()))
-  );
+    (s.name.toLowerCase().includes(debouncedSearch.toLowerCase()) || s.rollNo.toLowerCase().includes(debouncedSearch.toLowerCase()))
+  ), [debouncedSearch, classFilter]);
 
   return (
     <div className="space-y-6">

@@ -14,12 +14,15 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
-  const {
-    dashboardPage, setDashboardPage,
-    sidebarCollapsed, toggleSidebar,
-    mobileSidebarOpen, setMobileSidebar,
-    theme, toggleTheme, logout,
-  } = useAppStore();
+  const dashboardPage = useAppStore((s) => s.dashboardPage);
+  const setDashboardPage = useAppStore((s) => s.setDashboardPage);
+  const sidebarCollapsed = useAppStore((s) => s.sidebarCollapsed);
+  const toggleSidebar = useAppStore((s) => s.toggleSidebar);
+  const mobileSidebarOpen = useAppStore((s) => s.mobileSidebarOpen);
+  const setMobileSidebar = useAppStore((s) => s.setMobileSidebar);
+  const theme = useAppStore((s) => s.theme);
+  const toggleTheme = useAppStore((s) => s.toggleTheme);
+  const logout = useAppStore((s) => s.logout);
 
   const role = (useAppStore((s) => s.role) ?? "founder") as "founder" | "admin" | "teacher" | "student" | "parent";
   const user = useAppStore((s) => s.user);

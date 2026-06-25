@@ -18,7 +18,9 @@ const navLinks = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { goAuth, theme, toggleTheme } = useAppStore();
+  const goAuth = useAppStore((s) => s.goAuth);
+  const theme = useAppStore((s) => s.theme);
+  const toggleTheme = useAppStore((s) => s.toggleTheme);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

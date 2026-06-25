@@ -710,7 +710,9 @@ export function AIUsagePage() {
 // SESSIONS / LOGOUT EVERYWHERE (in settings)
 // ═════════════════════════════════════════════════════════════
 export function SessionsCard() {
-  const { sessions, revokeSession, revokeAllSessions } = useAppStore();
+  const sessions = useAppStore((s) => s.sessions);
+  const revokeSession = useAppStore((s) => s.revokeSession);
+  const revokeAllSessions = useAppStore((s) => s.revokeAllSessions);
 
   return (
     <DashCard className="p-6">
