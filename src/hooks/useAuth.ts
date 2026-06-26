@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { useAppStore, type Role } from "@/lib/store";
+import { toast } from "sonner";
 
 interface AuthState {
   loading: boolean;
@@ -10,23 +11,36 @@ interface AuthState {
   isSupabaseConfigured: boolean;
   signInWithEmail: (email: string, password: string, role: Role) => Promise<{ error: string | null }>;
   signInWithGoogle: (role: Role) => Promise<{ error: string | null }>;
-  signUp: (email: string, password: string, fullName: string, role: Role) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string, fullName: string, role: Role) => Promise<{ error: string | null; needsVerification: boolean }>;
   forgotPassword: (email: string) => Promise<{ error: string | null }>;
   resetPassword: (email: string, otp: string, newPassword: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   signOutEverywhere: () => Promise<void>;
 }
 
+// Check if Supabase is configured (non-placeholder URL)
+const isConfigured = !!(
+  process.env.NEXT_PUBLIC_SUPABASE_URL &&
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
+  !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder")
+);
+
+if (!isConfigured && typeof window !== "undefined") {
+  console.warn(
+    "[Supabase] Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY. " +
+    "Set these in .env to enable real auth + database. App will use demo mode."
+  );
+}
+
 export function useAuth(): AuthState {
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<AuthState["user"]>(null);
 
-  const isSupabaseConfigured = !!(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
+  const isSupabaseConfigured = isConfigured;
 
   useEffect(() => {
+    if (!isConfigured) return; // Skip in demo mode
+
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
@@ -48,24 +62,34 @@ export function useAuth(): AuthState {
     return () => subscription.unsubscribe();
   }, []);
 
+  // ── Sign in with email ──
   const signInWithEmail = useCallback(async (email: string, password: string, role: Role) => {
     setLoading(true);
     try {
+      if (!isConfigured) {
+        // Demo mode — just navigate to dashboard
+        await new Promise((r) => setTimeout(r, 800));
+        useAppStore.getState().goDashboard(role, "overview");
+        return { error: null };
+      }
+
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) return { error: error.message };
 
       // Fetch profile to verify role
-      const { data: profile } = await supabase
-        .from("user_profiles")
-        .select("role")
-        .eq("user_id", (await supabase.auth.getUser()).data.user?.id)
-        .single();
+      const { data: userData } = await supabase.auth.getUser();
+      if (userData.user) {
+        const { data: profile } = await supabase
+          .from("user_profiles")
+          .select("role")
+          .eq("user_id", userData.user.id)
+          .single();
 
-      if (profile && profile.role !== role) {
-        // Role mismatch — still sign in but navigate to their actual role dashboard
-        useAppStore.getState().goDashboard(profile.role as Role, "overview");
-      } else {
-        useAppStore.getState().goDashboard(role, "overview");
+        if (profile && profile.role !== role) {
+          useAppStore.getState().goDashboard(profile.role as Role, "overview");
+        } else {
+          useAppStore.getState().goDashboard(role, "overview");
+        }
       }
 
       return { error: null };
@@ -76,7 +100,15 @@ export function useAuth(): AuthState {
     }
   }, []);
 
-  const signInWithGoogle = useCallback(async (_role: Role) => {
+  // ── Google OAuth ──
+  const signInWithGoogle = useCallback(async (role: Role) => {
+    if (!isConfigured) {
+      toast.info("Google login requires Supabase. Using demo mode...");
+      await new Promise((r) => setTimeout(r, 600));
+      useAppStore.getState().goDashboard(role, "overview");
+      return { error: null };
+    }
+
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -89,9 +121,17 @@ export function useAuth(): AuthState {
     }
   }, []);
 
+  // ── Sign up ──
   const signUp = useCallback(async (email: string, password: string, fullName: string, role: Role) => {
     setLoading(true);
     try {
+      if (!isConfigured) {
+        // Demo mode — just navigate to dashboard
+        await new Promise((r) => setTimeout(r, 800));
+        useAppStore.getState().goDashboard(role, "overview");
+        return { error: null, needsVerification: false };
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -100,7 +140,7 @@ export function useAuth(): AuthState {
           emailRedirectTo: `${window.location.origin}/auth`,
         },
       });
-      if (error) return { error: error.message };
+      if (error) return { error: error.message, needsVerification: false };
 
       // Create user_profiles row
       if (data.user) {
@@ -113,15 +153,27 @@ export function useAuth(): AuthState {
         });
       }
 
-      return { error: null };
+      // Check if email verification is required
+      const needsVerification = !data.session;
+      if (!needsVerification) {
+        useAppStore.getState().goDashboard(role, "overview");
+      }
+
+      return { error: null, needsVerification };
     } catch {
-      return { error: "Failed to create account" };
+      return { error: "Failed to create account", needsVerification: false };
     } finally {
       setLoading(false);
     }
   }, []);
 
+  // ── Forgot password ──
   const forgotPassword = useCallback(async (email: string) => {
+    if (!isConfigured) {
+      await new Promise((r) => setTimeout(r, 600));
+      return { error: null };
+    }
+
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth?mode=reset`,
@@ -133,9 +185,15 @@ export function useAuth(): AuthState {
     }
   }, []);
 
+  // ── Reset password ──
   const resetPassword = useCallback(async (email: string, otp: string, newPassword: string) => {
     setLoading(true);
     try {
+      if (!isConfigured) {
+        await new Promise((r) => setTimeout(r, 800));
+        return { error: null };
+      }
+
       const { error: verifyError } = await supabase.auth.verifyOtp({
         email,
         token: otp,
@@ -154,13 +212,19 @@ export function useAuth(): AuthState {
     }
   }, []);
 
+  // ── Sign out ──
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    if (isConfigured) {
+      await supabase.auth.signOut();
+    }
     useAppStore.getState().logout();
   }, []);
 
+  // ── Sign out everywhere ──
   const signOutEverywhere = useCallback(async () => {
-    await supabase.auth.signOut({ scope: "global" });
+    if (isConfigured) {
+      await supabase.auth.signOut({ scope: "global" });
+    }
     useAppStore.getState().logout();
   }, []);
 

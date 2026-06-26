@@ -2,8 +2,8 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  GraduationCap, ChevronLeft, X, Crown, Shield,
-  BookOpen, LogOut, Search, Bell, Moon, Sun, Menu, Users2,
+  GraduationCap, ChevronLeft, X, Crown,
+  LogOut, Search, Bell, Moon, Sun, Menu,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/store";
@@ -155,11 +155,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </button>
             <div className="ml-1 flex items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-1.5">
               <div className={cn("flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br text-white", meta.accent)}>
-                {role === "founder" && <Crown className="h-3.5 w-3.5" />}
-                {role === "admin" && <Shield className="h-3.5 w-3.5" />}
-                {role === "teacher" && <BookOpen className="h-3.5 w-3.5" />}
-                {role === "student" && <GraduationCap className="h-3.5 w-3.5" />}
-                {role === "parent" && <Users2 className="h-3.5 w-3.5" />}
+                <meta.icon className="h-3.5 w-3.5" />
               </div>
               <div className="hidden text-left sm:block">
                 <div className="text-xs font-semibold">
@@ -199,7 +195,7 @@ function SidebarContent({
 }: {
   nav: NavItem[];
   role: string;
-  meta: { label: string; icon: React.ReactNode; accent: string };
+  meta: { label: string; icon: React.ComponentType<{ className?: string }>; accent: string };
   activePage: string;
   collapsed: boolean;
   onNavigate: (page: string) => void;
@@ -268,7 +264,7 @@ function SidebarContent({
                     "shrink-0 transition-colors",
                     active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
                   )}>
-                    {item.icon}
+                    <item.icon className="h-4 w-4" />
                   </span>
                   {!collapsed && <span className="flex-1 text-left">{item.label}</span>}
                   {!collapsed && item.badge && (
