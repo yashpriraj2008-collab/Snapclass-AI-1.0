@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  GraduationCap, ChevronLeft, ChevronRight, X, Crown, Shield,
+  GraduationCap, ChevronLeft, X, Crown, Shield,
   BookOpen, LogOut, Search, Bell, Moon, Sun, Menu, Users2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { useAppStore } from "@/lib/store";
 import { navFor, roleMeta, type NavItem } from "./shared/nav-config";
 import { AIChatbot } from "./shared/AIChatbot";
 import { cn } from "@/lib/utils";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {

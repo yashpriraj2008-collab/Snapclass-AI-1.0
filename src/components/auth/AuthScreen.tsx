@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowLeft, ArrowRight, Crown, Shield, BookOpen, GraduationCap,
   Mail, Lock, Eye, EyeOff, GraduationCap as Logo, CheckCircle2,
@@ -10,7 +10,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAppStore, type Role } from "@/lib/store";
+import { useAppStore } from "@/lib/store";
+import type { Role } from "@/lib/store";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 

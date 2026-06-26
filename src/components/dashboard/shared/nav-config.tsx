@@ -4,9 +4,8 @@ import {
   LayoutDashboard, Building2, CreditCard, KeyRound, FileText, Settings,
   Users, GraduationCap, BookOpen, ClipboardCheck, BarChart3, CalendarClock,
   Award, ScanFace, Wallet, Cpu, Bell, NotebookPen, CalendarDays, Megaphone,
-  Sparkles, Receipt, Crown, Shield,
+  Sparkles, Receipt, Crown, Shield, Users2,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 export type NavItem = {
   label: string;
@@ -90,12 +89,6 @@ export const roleMeta = {
   parent: { label: "Parent Portal", icon: <Users2 className="h-4 w-4" />, accent: "from-rose-500 to-pink-600" },
 };
 
-import { Users2 } from "lucide-react";
-
 export function navFor(role: string): NavItem[] {
   return roleNavMap[role as keyof typeof roleNavMap] ?? founderNav;
-}
-
-export function cnNav(...inputs: Parameters<typeof cn>) {
-  return cn(inputs);
 }

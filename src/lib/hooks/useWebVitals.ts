@@ -55,7 +55,7 @@ export function useWebVitals() {
     // LCP (Largest Contentful Paint)
     const lcpObserver = new PerformanceObserver((list) => {
       const entries = list.getEntries();
-      const last = entries[entries.length - 1];
+      const last = entries[entries.length - 1] as PerformanceEntry & { id: string };
       if (last) {
         const value = last.startTime;
         sendVital({ name: "LCP", value, rating: rate("LCP", value), delta: value, id: last.id });
@@ -67,8 +67,9 @@ export function useWebVitals() {
     let clsValue = 0;
     const clsObserver = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        if (!entry.hadRecentInput) {
-          clsValue += (entry as PerformanceEntry & { value: number }).value;
+        const layoutEntry = entry as PerformanceEntry & { hadRecentInput: boolean; value: number };
+        if (!layoutEntry.hadRecentInput) {
+          clsValue += layoutEntry.value;
         }
       }
       const value = clsValue * 1000; // scale to 0-1000 range for rating
@@ -91,7 +92,7 @@ export function useWebVitals() {
 
     // FCP (First Contentful Paint)
     const fcpObserver = new PerformanceObserver((list) => {
-      const entry = list.getEntries()[0];
+      const entry = list.getEntries()[0] as PerformanceEntry & { id: string };
       if (entry) {
         const value = entry.startTime;
         sendVital({ name: "FCP", value, rating: rate("FCP", value), delta: value, id: entry.id });
