@@ -15,7 +15,10 @@ const securityHeaders = [
   // Prevent MIME-type sniffing
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Disallow iframe embedding (clickjacking defense)
-  { key: "X-Frame-Options", value: "DENY" },
+  // X-Frame-Options: SAMEORIGIN allows the preview panel (same origin) to embed
+  // Note: CSP frame-ancestors takes precedence in modern browsers, but we keep
+  // this for legacy browser support. DENY would block the preview iframe.
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   // Disable XSS auditor (legacy browsers); rely on CSP instead
   { key: "X-XSS-Protection", value: "1; mode=block" },
   // Control referrer information sent with requests
@@ -27,6 +30,7 @@ const securityHeaders = [
   },
   // Content Security Policy — strict but permissive enough for Next.js
   // Note: 'unsafe-inline' for styles is required by Next.js styled-jsx; 'unsafe-eval' is dev-only
+  // frame-ancestors allows the preview panel (space-z.ai) to embed the app
   {
     key: "Content-Security-Policy",
     value: [
@@ -36,7 +40,7 @@ const securityHeaders = [
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob: https:",
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
-      "frame-ancestors 'none'",
+      "frame-ancestors 'self' https://*.space-z.ai http://localhost:3000",
       "base-uri 'self'",
       "form-action 'self'",
       "upgrade-insecure-requests",
