@@ -6,6 +6,7 @@ import { StructuredData } from "@/components/seo/StructuredData";
 import { SkipLink } from "@/components/seo/SkipLink";
 import { PerformanceMonitor } from "@/components/seo/PerformanceMonitor";
 import { PWAInstaller } from "@/components/pwa/PWAInstaller";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -147,7 +148,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-background text-foreground`}
       >
         <SkipLink />
-        <div id="main-content">{children}</div>
+        <div id="main-content">
+          <QueryProvider>{children}</QueryProvider>
+        </div>
         <PerformanceMonitor />
         <Toaster position="top-right" richColors closeButton />
         <PWAInstaller />

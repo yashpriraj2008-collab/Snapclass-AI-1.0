@@ -14,15 +14,6 @@ const suggestions = [
   "Plan today's revision",
 ];
 
-const aiResponses: Record<string, string> = {
-  "what's my attendance this month?": "Your overall attendance for June 2026 is **92.4%** — that's +2.1pp from May. Mathematics is your strongest subject at 96%, while Chemistry is at 88% (slightly below your target of 90%). Want me to suggest ways to improve Chemistry attendance?",
-  "show low-attendance students": "There are **3 students** below the 75% threshold in your institute:\n\n• Vivaan Gupta (12-A) — 71%\n• Ishita Nair (12-B) — 78%\n• Myra Iyer (10-B) — 68%\n\nAll three have been auto-flagged for intervention. Shall I draft a parent notification?",
-  "generate a parent update": "Here's a draft parent update for Class 12-A Mathematics:\n\n*\"Dear Parents, This week we completed Integration (Chapter 7). Test scores averaged 87%, up 4% from last week. Homework due Friday: Practice Set 7. Please ensure your child attends the revision class on Saturday 10 AM. — Dr. Anil Sharma\"*\n\nWant me to send this via WhatsApp to all 42 parents?",
-  "plan today's revision": "Based on tomorrow's Unit Test 3 schedule, here's a 90-min revision plan for Class 12-A Mathematics:\n\n• **15 min** — Quick recap of Integration formulas\n• **30 min** — Solve 5 most-asked problems from past 3 years\n• **15 min** — Common mistakes walkthrough (signs, limits)\n• **20 min** — Speed drill: 10 problems in 20 min\n• **10 min** — Q&A and stress-busting tips\n\nThis plan has historically boosted scores by 6-8%.",
-};
-
-const fallback = "I can help with attendance, performance, reports, homework, and student insights. Try asking about your metrics, or click one of the suggestions below.";
-
 export function AIChatbot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
@@ -38,19 +29,33 @@ export function AIChatbot() {
     }
   }, [messages, typing]);
 
-  const send = (text: string) => {
+  const send = async (text: string) => {
     if (!text.trim()) return;
     const userMsg: Msg = { role: "user", text };
     setMessages((m) => [...m, userMsg]);
     setInput("");
     setTyping(true);
 
-    setTimeout(() => {
-      const key = text.toLowerCase().trim();
-      const reply = aiResponses[key] ?? fallback;
+    try {
+      // Call real AI API endpoint
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: text,
+          history: messages.map((m) => ({ role: m.role === "ai" ? "assistant" : "user", text: m.text })),
+        }),
+      });
+
+      const data = await response.json();
+      const reply = data.reply ?? "I'm here to help. Could you rephrase your question?";
+
       setMessages((m) => [...m, { role: "ai", text: reply }]);
+    } catch {
+      setMessages((m) => [...m, { role: "ai", text: "I couldn't connect to the AI service. Please try again in a moment." }]);
+    } finally {
       setTyping(false);
-    }, 900 + Math.random() * 600);
+    }
   };
 
   return (

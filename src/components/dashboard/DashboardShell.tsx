@@ -12,6 +12,7 @@ import { AIChatbot } from "./shared/AIChatbot";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const dashboardPage = useAppStore((s) => s.dashboardPage);
@@ -23,6 +24,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const theme = useAppStore((s) => s.theme);
   const toggleTheme = useAppStore((s) => s.toggleTheme);
   const logout = useAppStore((s) => s.logout);
+  const { signOut, signOutEverywhere } = useAuth();
+
+  // Real sign-out — calls Supabase + clears Zustand state
+  const handleLogout = async () => {
+    await signOut();
+    toast.success("Signed out successfully");
+  };
 
   const role = (useAppStore((s) => s.role) ?? "founder") as "founder" | "admin" | "teacher" | "student" | "parent";
   const user = useAppStore((s) => s.user);
@@ -53,7 +61,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           collapsed={sidebarCollapsed}
           onNavigate={(p) => setDashboardPage(p as never)}
           onToggle={toggleSidebar}
-          onLogout={logout}
+          onLogout={handleLogout}
         />
       </aside>
 
@@ -85,7 +93,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 collapsed={false}
                 onNavigate={(p) => setDashboardPage(p as never)}
                 onClose={() => setMobileSidebar(false)}
-                onLogout={logout}
+                onLogout={handleLogout}
               />
             </motion.aside>
           </motion.div>

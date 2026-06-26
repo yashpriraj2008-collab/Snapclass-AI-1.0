@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAppStore } from "@/lib/store";
 import type { Role } from "@/lib/store";
+import { useAuth } from "@/lib/hooks/useAuth";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -79,9 +80,17 @@ const sideStats = [
 export function AuthScreen() {
   const initialRole = useAppStore((s) => s.role);
   const goLanding = useAppStore((s) => s.goLanding);
-  const goDashboard = useAppStore((s) => s.goDashboard);
+  const {
+    loading: authLoading,
+    signInWithEmail,
+    signInWithGoogle,
+    signUp: signUpUser,
+    forgotPassword: resetRequest,
+    resetPassword: resetPw,
+    isSupabaseConfigured,
+  } = useAuth();
+
   const [activeRole, setActiveRole] = useState<Role>(() => {
-    // Lazy init — read remembered role once, no effect cascade
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("sc-remembered-role");
       if (saved && ["founder", "admin", "teacher", "student", "parent"].includes(saved)) {
@@ -92,54 +101,88 @@ export function AuthScreen() {
   });
   const [mode, setMode] = useState<AuthMode>("signin");
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [remember, setRemember] = useState(true);
   const [resetOTP, setResetOTP] = useState(["", "", "", "", "", ""]);
+  const [forgotEmail, setForgotEmail] = useState("");
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const current = roles.find((r) => r.key === activeRole)!;
+  const loading = authLoading;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // ── Sign In (email + password) ────────────────────────────
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      if (remember) localStorage.setItem("sc-remembered-role", activeRole);
-      else localStorage.removeItem("sc-remembered-role");
+    const form = e.target as HTMLFormElement;
+    const email = (form.elements.namedItem("email") as HTMLInputElement)?.value;
+    const password = (form.elements.namedItem("password") as HTMLInputElement)?.value;
+
+    if (remember) localStorage.setItem("sc-remembered-role", activeRole);
+    else localStorage.removeItem("sc-remembered-role");
+
+    const { error } = await signInWithEmail(email, password, activeRole);
+    if (error) {
+      toast.error(error);
+    } else {
       toast.success(`Welcome back! Signing in as ${current.label}...`);
-      goDashboard(activeRole, "overview");
-    }, 900);
+    }
   };
 
-  const handleGoogleSignIn = () => {
-    setLoading(true);
+  // ── Google OAuth ──────────────────────────────────────────
+  const handleGoogleSignIn = async () => {
     toast.info("Opening Google sign-in...");
-    setTimeout(() => {
-      setLoading(false);
-      if (remember) localStorage.setItem("sc-remembered-role", activeRole);
-      toast.success(`Signed in via Google as ${current.label}`);
-      goDashboard(activeRole, "overview");
-    }, 1100);
+    const { error } = await signInWithGoogle(activeRole);
+    if (error) toast.error(error);
   };
 
-  const handleForgot = (e: React.FormEvent) => {
+  // ── Sign Up ───────────────────────────────────────────────
+  const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    const form = e.target as HTMLFormElement;
+    const fullName = (form.elements.namedItem("name") as HTMLInputElement)?.value;
+    const email = (form.elements.namedItem("email") as HTMLInputElement)?.value;
+    const password = (form.elements.namedItem("password") as HTMLInputElement)?.value;
+
+    const { error, needsVerification } = await signUpUser(email, password, fullName, activeRole);
+    if (error) {
+      toast.error(error);
+    } else if (needsVerification) {
+      toast.success("Account created! Check your email for verification link.");
+      setMode("signin");
+    } else {
+      toast.success(`Welcome to SnapClass AI! Signing in as ${current.label}...`);
+    }
+  };
+
+  // ── Forgot Password ───────────────────────────────────────
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const email = (form.elements.namedItem("forgot-email") as HTMLInputElement)?.value;
+    setForgotEmail(email);
+
+    const { error } = await resetRequest(email);
+    if (error) {
+      toast.error(error);
+    } else {
       toast.success("Reset code sent to your email — check your inbox");
       setMode("reset");
-    }, 800);
+    }
   };
 
-  const handleReset = (e: React.FormEvent) => {
+  // ── Reset Password (OTP + new password) ───────────────────
+  const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    const form = e.target as HTMLFormElement;
+    const newPassword = (form.elements.namedItem("new-password") as HTMLInputElement)?.value;
+    const otp = resetOTP.join("");
+
+    const { error } = await resetPw(forgotEmail, otp, newPassword);
+    if (error) {
+      toast.error(error);
+    } else {
       toast.success("Password reset successfully! Please sign in.");
       setMode("signin");
-    }, 900);
+    }
   };
 
   const handleOTPChange = (i: number, v: string) => {
@@ -394,7 +437,7 @@ export function AuthScreen() {
                   <div className="h-px flex-1 bg-border" />
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={mode === "signup" ? handleSignUp : handleSubmit} className="space-y-4">
                   {mode === "signup" && (
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useAppStore } from "@/lib/store";
+import { useAuth } from "@/lib/hooks/useAuth";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -713,13 +714,19 @@ export function SessionsCard() {
   const sessions = useAppStore((s) => s.sessions);
   const revokeSession = useAppStore((s) => s.revokeSession);
   const revokeAllSessions = useAppStore((s) => s.revokeAllSessions);
+  const { signOutEverywhere } = useAuth();
+
+  const handleLogoutEverywhere = async () => {
+    await signOutEverywhere();
+    toast.success("Signed out of all other devices");
+  };
 
   return (
     <DashCard className="p-6">
       <SectionTitle
         title="Active sessions"
         action={
-          <Button size="sm" variant="outline" onClick={() => { revokeAllSessions(); toast.success("Signed out of all other devices"); }}>
+          <Button size="sm" variant="outline" onClick={handleLogoutEverywhere}>
             <LogOut className="h-4 w-4" /> Logout everywhere
           </Button>
         }
