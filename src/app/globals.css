@@ -317,6 +317,19 @@
     pointer-events: none;
     animation: blob-float 20s ease-in-out infinite;
   }
+  /* Reduce blur on mobile for GPU performance */
+  @media (max-width: 768px) {
+    .blob {
+      filter: blur(40px);
+      opacity: 0.3;
+    }
+  }
+  /* Disable blob animation on reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    .blob {
+      animation: none;
+    }
+  }
   @keyframes blob-float {
     0%, 100% { transform: translate(0, 0) scale(1); }
     33% { transform: translate(30px, -50px) scale(1.1); }

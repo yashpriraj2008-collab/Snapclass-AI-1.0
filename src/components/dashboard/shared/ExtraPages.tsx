@@ -302,31 +302,31 @@ function StatusPill({ status }: { status: string }) {
 // ═════════════════════════════════════════════════════════════
 const timetable = [
   { day: "Monday", slots: [
-    { time: "08:30 - 09:30", subject: "Mathematics", teacher: "Dr. Anil Sharma", room: "204", color: "oklch(0.62 0.13 162)" },
+    { time: "08:30 - 09:30", subject: "Mathematics", teacher: "Dr. Anil Sharma", room: "204", color: "oklch(0.55 0.22 277)" },
     { time: "09:45 - 10:45", subject: "Chemistry", teacher: "Dr. Rajesh Patel", room: "Lab 1", color: "oklch(0.75 0.16 75)" },
     { time: "11:15 - 12:15", subject: "Biology", teacher: "Mr. Karan Verma", room: "Lab 2", color: "oklch(0.55 0.13 230)" },
     { time: "14:00 - 15:00", subject: "English", teacher: "Ms. Meera Rao", room: "108", color: "oklch(0.58 0.21 25)" },
   ]},
   { day: "Tuesday", slots: [
-    { time: "08:30 - 09:30", subject: "Physics", teacher: "Prof. Priya Gupta", room: "204", color: "oklch(0.65 0.18 280)" },
-    { time: "09:45 - 10:45", subject: "Mathematics", teacher: "Dr. Anil Sharma", room: "204", color: "oklch(0.62 0.13 162)" },
-    { time: "11:15 - 12:15", subject: "Computer Science", teacher: "Ms. Sara Khan", room: "Lab 3", color: "oklch(0.62 0.13 162)" },
+    { time: "08:30 - 09:30", subject: "Physics", teacher: "Prof. Priya Gupta", room: "204", color: "oklch(0.60 0.24 296)" },
+    { time: "09:45 - 10:45", subject: "Mathematics", teacher: "Dr. Anil Sharma", room: "204", color: "oklch(0.55 0.22 277)" },
+    { time: "11:15 - 12:15", subject: "Computer Science", teacher: "Ms. Sara Khan", room: "Lab 3", color: "oklch(0.55 0.22 277)" },
   ]},
   { day: "Wednesday", slots: [
-    { time: "08:30 - 09:30", subject: "Mathematics", teacher: "Dr. Anil Sharma", room: "204", color: "oklch(0.62 0.13 162)" },
+    { time: "08:30 - 09:30", subject: "Mathematics", teacher: "Dr. Anil Sharma", room: "204", color: "oklch(0.55 0.22 277)" },
     { time: "09:45 - 10:45", subject: "Chemistry", teacher: "Dr. Rajesh Patel", room: "Lab 1", color: "oklch(0.75 0.16 75)" },
-    { time: "11:15 - 12:15", subject: "Statistics", teacher: "Dr. Anil Sharma", room: "211", color: "oklch(0.62 0.13 162)" },
-    { time: "14:00 - 15:00", subject: "Physical Education", teacher: "Mr. Rohit Das", room: "Field", color: "oklch(0.65 0.18 280)" },
+    { time: "11:15 - 12:15", subject: "Statistics", teacher: "Dr. Anil Sharma", room: "211", color: "oklch(0.55 0.22 277)" },
+    { time: "14:00 - 15:00", subject: "Physical Education", teacher: "Mr. Rohit Das", room: "Field", color: "oklch(0.60 0.24 296)" },
   ]},
   { day: "Thursday", slots: [
-    { time: "08:30 - 09:30", subject: "Physics", teacher: "Prof. Priya Gupta", room: "204", color: "oklch(0.65 0.18 280)" },
+    { time: "08:30 - 09:30", subject: "Physics", teacher: "Prof. Priya Gupta", room: "204", color: "oklch(0.60 0.24 296)" },
     { time: "09:45 - 10:45", subject: "English", teacher: "Ms. Meera Rao", room: "108", color: "oklch(0.58 0.21 25)" },
   ]},
   { day: "Friday", slots: [
-    { time: "08:30 - 09:30", subject: "Mathematics", teacher: "Dr. Anil Sharma", room: "204", color: "oklch(0.62 0.13 162)" },
+    { time: "08:30 - 09:30", subject: "Mathematics", teacher: "Dr. Anil Sharma", room: "204", color: "oklch(0.55 0.22 277)" },
     { time: "09:45 - 10:45", subject: "Biology", teacher: "Mr. Karan Verma", room: "Lab 2", color: "oklch(0.55 0.13 230)" },
-    { time: "11:15 - 12:15", subject: "Computer Science", teacher: "Ms. Sara Khan", room: "Lab 3", color: "oklch(0.62 0.13 162)" },
-    { time: "14:00 - 15:00", subject: "Mathematics", teacher: "Dr. Anil Sharma", room: "204", color: "oklch(0.62 0.13 162)" },
+    { time: "11:15 - 12:15", subject: "Computer Science", teacher: "Ms. Sara Khan", room: "Lab 3", color: "oklch(0.55 0.22 277)" },
+    { time: "14:00 - 15:00", subject: "Mathematics", teacher: "Dr. Anil Sharma", room: "204", color: "oklch(0.55 0.22 277)" },
   ]},
 ];
 
@@ -948,8 +948,8 @@ function ParentOverview() {
           <SectionTitle title="Subjects" action={<button className="text-xs text-primary hover:underline">View all</button>} />
           <ul className="space-y-2">
             {[
-              { name: "Mathematics", att: 96, perf: 92, color: "oklch(0.62 0.13 162)" },
-              { name: "Physics", att: 94, perf: 89, color: "oklch(0.65 0.18 280)" },
+              { name: "Mathematics", att: 96, perf: 92, color: "oklch(0.55 0.22 277)" },
+              { name: "Physics", att: 94, perf: 89, color: "oklch(0.60 0.24 296)" },
               { name: "Chemistry", att: 88, perf: 84, color: "oklch(0.75 0.16 75)" },
               { name: "English", att: 91, perf: 86, color: "oklch(0.58 0.21 25)" },
               { name: "Biology", att: 95, perf: 91, color: "oklch(0.55 0.13 230)" },
@@ -1038,12 +1038,12 @@ function ParentPerformance() {
         <SectionTitle title="Subject-wise performance" />
         <div className="space-y-3">
           {[
-            { name: "Mathematics", score: 92, color: "oklch(0.62 0.13 162)" },
-            { name: "Physics", score: 89, color: "oklch(0.65 0.18 280)" },
+            { name: "Mathematics", score: 92, color: "oklch(0.55 0.22 277)" },
+            { name: "Physics", score: 89, color: "oklch(0.60 0.24 296)" },
             { name: "Chemistry", score: 84, color: "oklch(0.75 0.16 75)" },
             { name: "English", score: 86, color: "oklch(0.58 0.21 25)" },
             { name: "Biology", score: 91, color: "oklch(0.55 0.13 230)" },
-            { name: "Computer Science", score: 83, color: "oklch(0.62 0.13 162)" },
+            { name: "Computer Science", score: 83, color: "oklch(0.55 0.22 277)" },
           ].map((s, i) => (
             <motion.div
               key={s.name}

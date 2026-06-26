@@ -6,6 +6,7 @@ import { Check, Sparkles, ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/store";
+import { TiltCard } from "@/lib/motion";
 import { pricingPlans } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
@@ -63,45 +64,49 @@ export function Pricing() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.5, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                className={cn(
-                  "relative overflow-hidden rounded-2xl border bg-card p-6 transition-all",
-                  plan.highlight
-                    ? "border-primary shadow-glow lg:-translate-y-3"
-                    : "border-border shadow-soft hover:-translate-y-1 hover:shadow-lift"
-                )}
+                className={cn(plan.highlight && "lg:-translate-y-3")}
               >
-                {plan.highlight && (
-                  <>
-                    <div className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
-                    <div className="absolute right-5 top-5 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground">
-                      <Sparkles className="h-3 w-3" />
-                      Most popular
-                    </div>
-                  </>
-                )}
-
-                <div className="flex flex-col h-full">
-                  <h3 className="text-lg font-semibold tracking-tight">{plan.name}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{plan.tagline}</p>
-
-                  <div className="mt-5 flex items-baseline gap-1">
-                    <span className="text-4xl font-semibold tracking-tight tabular-nums">
-                      ₹{price.toLocaleString("en-IN")}
-                    </span>
-                    <span className="text-sm text-muted-foreground">{period}</span>
-                  </div>
-                  {annual && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      ≈ ₹{monthlyEq.toLocaleString("en-IN")}/month, billed yearly
-                    </p>
+                <TiltCard
+                  intensity={plan.highlight ? 6 : 4}
+                  className={cn(
+                    "relative overflow-hidden rounded-2xl border bg-card p-6 transition-shadow h-full",
+                    plan.highlight
+                      ? "border-gradient shadow-glow"
+                      : "border-border shadow-soft hover:shadow-lift"
+                  )}
+                >
+                  {plan.highlight && (
+                    <>
+                      <div className="absolute inset-x-0 -top-px h-px bg-brand-gradient" />
+                      <div className="absolute right-5 top-5 inline-flex items-center gap-1 rounded-full bg-brand-gradient px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+                        <Sparkles className="h-3 w-3" />
+                        Most popular
+                      </div>
+                    </>
                   )}
 
-                  <Button
-                    onClick={() => goAuth("founder")}
-                    variant={plan.highlight ? "default" : "outline"}
-                    className="mt-5 w-full"
-                  >
-                    {plan.cta}
+                  <div className="flex flex-col h-full">
+                    <h3 className="text-lg font-semibold tracking-tight">{plan.name}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{plan.tagline}</p>
+
+                    <div className="mt-5 flex items-baseline gap-1">
+                      <span className="text-4xl font-semibold tracking-tight tabular-nums">
+                        ₹{price.toLocaleString("en-IN")}
+                      </span>
+                      <span className="text-sm text-muted-foreground">{period}</span>
+                    </div>
+                    {annual && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        ≈ ₹{monthlyEq.toLocaleString("en-IN")}/month, billed yearly
+                      </p>
+                    )}
+
+                    <Button
+                      onClick={() => goAuth("founder")}
+                      variant={plan.highlight ? "gradient" : "outline"}
+                      className="mt-5 w-full"
+                    >
+                      {plan.cta}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
 
@@ -110,7 +115,7 @@ export function Pricing() {
                   <ul className="space-y-2.5 text-sm">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-2.5">
-                        <div className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/15">
+                        <div className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-gradient-soft">
                           <Check className="h-3 w-3 text-primary" />
                         </div>
                         <span className="text-foreground/90">{f}</span>
@@ -118,6 +123,7 @@ export function Pricing() {
                     ))}
                   </ul>
                 </div>
+                </TiltCard>
               </motion.div>
             );
           })}

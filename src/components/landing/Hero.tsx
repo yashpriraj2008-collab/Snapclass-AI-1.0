@@ -77,16 +77,15 @@ export function Hero() {
           transition={{ duration: 0.6, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
           className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
         >
-          <button
+          <Button
+            variant="gradient"
+            size="lg"
             onClick={() => goAuth("founder")}
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md px-6 text-sm font-medium text-white shadow-glow transition-all hover:scale-[1.02] active:scale-[0.98] hover:opacity-90 sm:w-auto"
-            style={{
-              backgroundImage: "linear-gradient(135deg, var(--brand-indigo) 0%, var(--brand-violet) 50%, var(--brand-pink) 100%)",
-            }}
+            className="w-full sm:w-auto"
           >
             Start 14-day free trial
             <ArrowRight className="h-4 w-4" />
-          </button>
+          </Button>
           <Button
             size="lg"
             variant="outline"
@@ -124,6 +123,45 @@ export function Hero() {
         >
           {/* Gradient glow under mockup */}
           <div className="absolute -inset-x-10 -bottom-10 top-10 -z-10 rounded-[2rem] bg-brand-gradient opacity-20 blur-3xl" />
+
+          {/* Floating 3D graduation cap — decorative element */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.6, rotate: -20 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.8, delay: 0.6, type: "spring", stiffness: 200, damping: 18 }}
+            className="absolute -top-8 -right-4 z-20 hidden md:block"
+          >
+            <motion.div
+              animate={{ y: [0, -8, 0], rotate: [0, 5, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient shadow-3d"
+              style={{ transformStyle: "preserve-3d" }}
+            >
+              <GraduationCap className="h-8 w-8 text-white" />
+            </motion.div>
+          </motion.div>
+
+          {/* Floating sparkles badge — decorative element */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.8, type: "spring", stiffness: 200, damping: 18 }}
+            className="absolute -bottom-6 -left-4 z-20 hidden md:block"
+          >
+            <motion.div
+              animate={{ y: [0, 6, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+              className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-lift"
+            >
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-gradient">
+                <Sparkles className="h-3.5 w-3.5 text-white" />
+              </div>
+              <div>
+                <div className="text-[10px] font-semibold">AI Powered</div>
+                <div className="text-[9px] text-muted-foreground">99.2% accuracy</div>
+              </div>
+            </motion.div>
+          </motion.div>
 
           <HeroMockup />
         </motion.div>

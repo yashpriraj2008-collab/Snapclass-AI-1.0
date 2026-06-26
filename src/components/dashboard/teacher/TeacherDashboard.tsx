@@ -141,7 +141,7 @@ function Overview() {
             <YAxis domain={[0, 100]} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
             <Tooltip contentStyle={{ background: "oklch(1 0 0)", border: "1px solid oklch(0.92 0.005 230)", borderRadius: 12, fontSize: 12 }} />
             <Bar dataKey="top" stackId="a" fill="oklch(0.95 0.02 162)" name="Top" />
-            <Bar dataKey="avg" stackId="a" fill="oklch(0.62 0.13 162)" radius={[8, 8, 0, 0]} name="Average" />
+            <Bar dataKey="avg" stackId="a" fill="oklch(0.55 0.22 277)" radius={[8, 8, 0, 0]} name="Average" />
           </BarChart>
         </ResponsiveContainer>
       </DashCard>

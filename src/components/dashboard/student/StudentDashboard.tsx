@@ -66,20 +66,20 @@ function Overview() {
             <AreaChart data={studentPerformanceTrend}>
               <defs>
                 <linearGradient id="scoreG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="oklch(0.62 0.13 162)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="oklch(0.62 0.13 162)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="oklch(0.55 0.22 277)" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="oklch(0.55 0.22 277)" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="attG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="oklch(0.65 0.18 280)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="oklch(0.65 0.18 280)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="oklch(0.60 0.24 296)" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="oklch(0.60 0.24 296)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.92 0.005 230)" vertical={false} />
               <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
               <YAxis domain={[60, 100]} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
               <Tooltip contentStyle={{ background: "oklch(1 0 0)", border: "1px solid oklch(0.92 0.005 230)", borderRadius: 12, fontSize: 12 }} />
-              <Area type="monotone" dataKey="score" stroke="oklch(0.62 0.13 162)" strokeWidth={2} fill="url(#scoreG)" name="Performance %" />
-              <Area type="monotone" dataKey="attendance" stroke="oklch(0.65 0.18 280)" strokeWidth={2} fill="url(#attG)" name="Attendance %" />
+              <Area type="monotone" dataKey="score" stroke="oklch(0.55 0.22 277)" strokeWidth={2} fill="url(#scoreG)" name="Performance %" />
+              <Area type="monotone" dataKey="attendance" stroke="oklch(0.60 0.24 296)" strokeWidth={2} fill="url(#attG)" name="Attendance %" />
             </AreaChart>
           </ResponsiveContainer>
         </DashCard>
@@ -263,7 +263,7 @@ function PerformancePage() {
         <DashCard className="lg:col-span-5 p-6">
           <SectionTitle title="Overall score" />
           <ResponsiveContainer width="100%" height={200}>
-            <RadialBarChart innerRadius="65%" outerRadius="100%" data={[{ value: 87.5, fill: "oklch(0.62 0.13 162)" }]} startAngle={90} endAngle={-270}>
+            <RadialBarChart innerRadius="65%" outerRadius="100%" data={[{ value: 87.5, fill: "oklch(0.55 0.22 277)" }]} startAngle={90} endAngle={-270}>
               <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
               <RadialBar background dataKey="value" cornerRadius={20} />
             </RadialBarChart>
@@ -290,16 +290,16 @@ function PerformancePage() {
             <AreaChart data={studentPerformanceTrend}>
               <defs>
                 <linearGradient id="sG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="oklch(0.62 0.13 162)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="oklch(0.62 0.13 162)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="oklch(0.55 0.22 277)" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="oklch(0.55 0.22 277)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.92 0.005 230)" vertical={false} />
               <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
               <YAxis domain={[60, 100]} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
               <Tooltip contentStyle={{ background: "oklch(1 0 0)", border: "1px solid oklch(0.92 0.005 230)", borderRadius: 12, fontSize: 12 }} />
-              <Area type="monotone" dataKey="score" stroke="oklch(0.62 0.13 162)" strokeWidth={2} fill="url(#sG)" name="Score" />
-              <Area type="monotone" dataKey="attendance" stroke="oklch(0.65 0.18 280)" strokeWidth={2} fill="transparent" name="Attendance" />
+              <Area type="monotone" dataKey="score" stroke="oklch(0.55 0.22 277)" strokeWidth={2} fill="url(#sG)" name="Score" />
+              <Area type="monotone" dataKey="attendance" stroke="oklch(0.60 0.24 296)" strokeWidth={2} fill="transparent" name="Attendance" />
             </AreaChart>
           </ResponsiveContainer>
         </DashCard>

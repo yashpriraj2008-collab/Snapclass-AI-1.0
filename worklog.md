@@ -161,3 +161,39 @@ Stage Summary:
 - Accessibility: prefers-reduced-motion respected
 - Performance: LCP 1360ms (target <2.5s), all Core Web Vitals green
 - Screenshots: v3-hero-final.png, v3-auth-final.png, v3-dashboard-final.png
+
+---
+Task ID: Remaining-Items
+Agent: Main (Super Z)
+Task: Add remaining items from premium redesign report
+
+Work Log:
+- Added `gradient` variant to shadcn Button component (variant="gradient" with inline brand-gradient style, bypasses tailwind-merge conflicts)
+- Updated Hero CTA to use variant="gradient" (was plain <button> hack)
+- Updated Navbar "Get started" buttons (desktop + mobile) to variant="gradient"
+- Updated HowItWorks "Get started free" button to variant="gradient"
+- Updated all 3 AuthScreen submit buttons (signin, forgot, reset) to variant="gradient"
+- Updated Pricing "Most popular" plan CTA to variant="gradient"
+- Reduced blob blur on mobile: blur(60px) → blur(40px) via @media (max-width: 768px)
+- Added prefers-reduced-motion disable for blob animation
+- Applied TiltCard to all 3 pricing tier cards with intensity=6 for highlighted, intensity=4 for others
+- Applied border-gradient utility to "Most popular" pricing card (gradient border via ::before mask)
+- Updated "Most popular" badge to use bg-brand-gradient (was bg-primary)
+- Updated pricing top accent line to bg-brand-gradient (was via-primary)
+- Updated feature check icons to bg-brand-gradient-soft
+- Updated all Recharts gradient stops: emerald (0.62 0.13 162) → indigo (0.55 0.22 277), purple (0.65 0.18 280) → violet (0.60 0.24 296)
+- Updated all chart stroke/fill colors across admin, founder, teacher, student dashboards
+- Updated Hero.tsx chart gradient from emerald to indigo
+- Added floating 3D graduation cap (bg-brand-gradient, shadow-3d, spring entrance + float animation) to hero mockup top-right
+- Added floating "AI Powered" badge (brand-gradient icon, shadow-lift, float animation) to hero mockup bottom-left
+- Verified: lint clean, HTTP 200, gradient CTA rendering confirmed, Web Vitals all green (LCP 1068ms, FCP 208ms, TTFB 108ms)
+
+Stage Summary:
+- All 6 remaining items from premium redesign report completed:
+  1. ✅ Button gradient variant (variant="gradient")
+  2. ✅ Mobile blob blur reduced (60px → 40px)
+  3. ✅ TiltCard on pricing cards (3D hover)
+  4. ✅ border-gradient on "Most popular" pricing card
+  5. ✅ Chart gradient fills (indigo/violet brand palette)
+  6. ✅ 3D hero illustration (floating graduation cap + AI badge)
+- Bonus: Applied gradient variant to all major CTAs across landing + auth

@@ -77,12 +77,12 @@ function Overview() {
             <AreaChart data={founderGrowth}>
               <defs>
                 <linearGradient id="mrrG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="oklch(0.62 0.13 162)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="oklch(0.62 0.13 162)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="oklch(0.55 0.22 277)" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="oklch(0.55 0.22 277)" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="userG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="oklch(0.65 0.18 280)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="oklch(0.65 0.18 280)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="oklch(0.60 0.24 296)" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="oklch(0.60 0.24 296)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.92 0.005 230)" vertical={false} />
@@ -97,8 +97,8 @@ function Overview() {
                   boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.06)",
                 }}
               />
-              <Area type="monotone" dataKey="mrr" stroke="oklch(0.62 0.13 162)" strokeWidth={2} fill="url(#mrrG)" name="MRR (₹K)" />
-              <Area type="monotone" dataKey="users" stroke="oklch(0.65 0.18 280)" strokeWidth={2} fill="url(#userG)" name="Users" />
+              <Area type="monotone" dataKey="mrr" stroke="oklch(0.55 0.22 277)" strokeWidth={2} fill="url(#mrrG)" name="MRR (₹K)" />
+              <Area type="monotone" dataKey="users" stroke="oklch(0.60 0.24 296)" strokeWidth={2} fill="url(#userG)" name="Users" />
             </AreaChart>
           </ResponsiveContainer>
         </DashCard>
@@ -370,7 +370,7 @@ function Subscriptions() {
               contentStyle={{ background: "oklch(1 0 0)", border: "1px solid oklch(0.92 0.005 230)", borderRadius: 12, fontSize: 12 }}
               formatter={(v: number) => [`₹${v.toLocaleString("en-IN")}`, "MRR"]}
             />
-            <Bar dataKey="mrr" fill="oklch(0.62 0.13 162)" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="mrr" fill="oklch(0.55 0.22 277)" radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </DashCard>

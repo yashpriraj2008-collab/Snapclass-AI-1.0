@@ -75,15 +75,15 @@ function Overview() {
             <AreaChart data={adminAttendanceTrend}>
               <defs>
                 <linearGradient id="presG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="oklch(0.62 0.13 162)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="oklch(0.62 0.13 162)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="oklch(0.55 0.22 277)" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="oklch(0.55 0.22 277)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.92 0.005 230)" vertical={false} />
               <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
               <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
               <Tooltip contentStyle={{ background: "oklch(1 0 0)", border: "1px solid oklch(0.92 0.005 230)", borderRadius: 12, fontSize: 12 }} />
-              <Area type="monotone" dataKey="present" stroke="oklch(0.62 0.13 162)" strokeWidth={2} fill="url(#presG)" name="Present" />
+              <Area type="monotone" dataKey="present" stroke="oklch(0.55 0.22 277)" strokeWidth={2} fill="url(#presG)" name="Present" />
             </AreaChart>
           </ResponsiveContainer>
         </DashCard>
@@ -91,7 +91,7 @@ function Overview() {
         <DashCard className="lg:col-span-4 p-6">
           <SectionTitle title="Today's rate" />
           <ResponsiveContainer width="100%" height={200}>
-            <RadialBarChart innerRadius="65%" outerRadius="100%" data={[{ value: 87.4, fill: "oklch(0.62 0.13 162)" }]} startAngle={90} endAngle={-270}>
+            <RadialBarChart innerRadius="65%" outerRadius="100%" data={[{ value: 87.4, fill: "oklch(0.55 0.22 277)" }]} startAngle={90} endAngle={-270}>
               <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
               <RadialBar background dataKey="value" cornerRadius={20} />
             </RadialBarChart>
@@ -122,7 +122,7 @@ function Overview() {
               <XAxis type="number" domain={[0, 100]} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
               <YAxis dataKey="class" type="category" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} width={48} />
               <Tooltip contentStyle={{ background: "oklch(1 0 0)", border: "1px solid oklch(0.92 0.005 230)", borderRadius: 12, fontSize: 12 }} />
-              <Bar dataKey="attendance" fill="oklch(0.62 0.13 162)" radius={[0, 8, 8, 0]} />
+              <Bar dataKey="attendance" fill="oklch(0.55 0.22 277)" radius={[0, 8, 8, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </DashCard>
@@ -611,7 +611,7 @@ function Attendance() {
                     className="flex items-center gap-4 px-5 py-3 hover:bg-muted/30"
                   >
                     <span className="w-10 font-mono text-xs text-muted-foreground">{r.rollNo}</span>
-                    <InitialsAvatar name={r.name} color="oklch(0.62 0.13 162)" size="sm" />
+                    <InitialsAvatar name={r.name} color="oklch(0.55 0.22 277)" size="sm" />
                     <div className="flex-1">
                       <div className="text-sm font-medium">{r.name}</div>
                       {r.confidence > 0 && (
@@ -755,7 +755,7 @@ function Attendance() {
                       transition={{ delay: i * 0.05 }}
                       className="flex items-center gap-2.5 rounded-lg border border-border bg-background/40 px-3 py-2"
                     >
-                      <InitialsAvatar name={r.name} color="oklch(0.62 0.13 162)" size="sm" />
+                      <InitialsAvatar name={r.name} color="oklch(0.55 0.22 277)" size="sm" />
                       <div className="flex-1 min-w-0">
                         <div className="truncate text-sm font-medium">{r.name}</div>
                         <div className="text-[11px] text-muted-foreground">Confidence {r.confidence}%</div>
@@ -810,7 +810,7 @@ function Attendance() {
                       transition={{ delay: i * 0.05 }}
                       className="flex items-center gap-3 rounded-lg border border-border bg-background/40 px-3 py-2"
                     >
-                      <InitialsAvatar name={r.name} color="oklch(0.62 0.13 162)" size="sm" />
+                      <InitialsAvatar name={r.name} color="oklch(0.55 0.22 277)" size="sm" />
                       <div className="flex-1 min-w-0">
                         <div className="truncate text-sm font-medium">{r.name}</div>
                         <div className="text-[11px] text-muted-foreground">Scanned at 0{8 + i}:{(15 + i * 3).toString().padStart(2, "0")} AM</div>
@@ -855,7 +855,7 @@ function Attendance() {
                     transition={{ delay: i * 0.05 }}
                     className="flex items-center gap-3 rounded-xl border border-border bg-background/40 p-3"
                   >
-                    <InitialsAvatar name={r.name} color="oklch(0.62 0.13 162)" size="sm" />
+                    <InitialsAvatar name={r.name} color="oklch(0.55 0.22 277)" size="sm" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium">{r.name}</span>
@@ -959,7 +959,7 @@ function Attendance() {
                     className="rounded-xl border border-border bg-background/40 p-3"
                   >
                     <div className="flex items-start gap-3">
-                      <InitialsAvatar name={r.name} color="oklch(0.62 0.13 162)" size="sm" />
+                      <InitialsAvatar name={r.name} color="oklch(0.55 0.22 277)" size="sm" />
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-medium">{r.name}</span>
@@ -1059,7 +1059,7 @@ function Attendance() {
             <XAxis dataKey="week" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
             <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
             <Tooltip contentStyle={{ background: "oklch(1 0 0)", border: "1px solid oklch(0.92 0.005 230)", borderRadius: 12, fontSize: 12 }} />
-            <Bar dataKey="present" stackId="a" fill="oklch(0.62 0.13 162)" radius={[0, 0, 0, 0]} name="Present" />
+            <Bar dataKey="present" stackId="a" fill="oklch(0.55 0.22 277)" radius={[0, 0, 0, 0]} name="Present" />
             <Bar dataKey="absent" stackId="a" fill="oklch(0.58 0.21 25)" radius={[8, 8, 0, 0]} name="Absent" />
           </BarChart>
         </ResponsiveContainer>
@@ -1106,7 +1106,7 @@ function Analytics() {
               <XAxis type="number" domain={[0, 100]} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
               <YAxis dataKey="class" type="category" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} width={48} />
               <Tooltip contentStyle={{ background: "oklch(1 0 0)", border: "1px solid oklch(0.92 0.005 230)", borderRadius: 12, fontSize: 12 }} />
-              <Bar dataKey="attendance" fill="oklch(0.62 0.13 162)" radius={[0, 8, 8, 0]} />
+              <Bar dataKey="attendance" fill="oklch(0.55 0.22 277)" radius={[0, 8, 8, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </DashCard>
@@ -1117,15 +1117,15 @@ function Analytics() {
             <AreaChart data={adminAttendanceTrend}>
               <defs>
                 <linearGradient id="rateG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="oklch(0.62 0.13 162)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="oklch(0.62 0.13 162)" stopOpacity={0} />
+                  <stop offset="0%" stopColor="oklch(0.55 0.22 277)" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="oklch(0.55 0.22 277)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.92 0.005 230)" vertical={false} />
               <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
               <YAxis domain={[0, 100]} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "oklch(0.52 0.01 230)" }} />
               <Tooltip contentStyle={{ background: "oklch(1 0 0)", border: "1px solid oklch(0.92 0.005 230)", borderRadius: 12, fontSize: 12 }} />
-              <Area type="monotone" dataKey="rate" stroke="oklch(0.62 0.13 162)" strokeWidth={2} fill="url(#rateG)" name="Attendance %" />
+              <Area type="monotone" dataKey="rate" stroke="oklch(0.55 0.22 277)" strokeWidth={2} fill="url(#rateG)" name="Attendance %" />
             </AreaChart>
           </ResponsiveContainer>
         </DashCard>

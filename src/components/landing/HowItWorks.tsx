@@ -85,7 +85,7 @@ export function HowItWorks() {
           transition={{ duration: 0.5 }}
           className="mt-10 flex justify-center"
         >
-          <Button size="lg" onClick={() => goAuth("founder")}>
+          <Button variant="gradient" size="lg" onClick={() => goAuth("founder")}>
             Get started free
             <ArrowRight className="h-4 w-4" />
           </Button>

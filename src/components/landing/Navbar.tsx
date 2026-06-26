@@ -103,6 +103,7 @@ export function Navbar() {
                 Sign in
               </Button>
               <Button
+                variant="gradient"
                 size="sm"
                 onClick={() => goAuth("founder")}
                 className="hidden sm:inline-flex"
@@ -160,7 +161,7 @@ export function Navbar() {
                 <Button variant="outline" onClick={() => { setMobileOpen(false); goAuth(); }}>
                   Sign in
                 </Button>
-                <Button onClick={() => { setMobileOpen(false); goAuth("founder"); }}>
+                <Button variant="gradient" onClick={() => { setMobileOpen(false); goAuth("founder"); }}>
                   Get started <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>

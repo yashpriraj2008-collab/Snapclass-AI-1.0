@@ -11,6 +11,8 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+        gradient:
+          "text-white shadow-glow hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]",
         destructive:
           "bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:
@@ -35,22 +37,31 @@ const buttonVariants = cva(
   }
 )
 
+// Brand gradient style — applied inline to bypass tailwind-merge conflicts
+const GRADIENT_STYLE: React.CSSProperties = {
+  backgroundImage:
+    "linear-gradient(135deg, var(--brand-indigo) 0%, var(--brand-violet) 50%, var(--brand-pink) 100%)",
+}
+
 function Button({
   className,
   variant,
   size,
   asChild = false,
+  style,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
   }) {
   const Comp = asChild ? Slot : "button"
+  const isGradient = variant === "gradient"
 
   return (
     <Comp
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      style={isGradient ? { ...GRADIENT_STYLE, ...style } : style}
       {...props}
     />
   )

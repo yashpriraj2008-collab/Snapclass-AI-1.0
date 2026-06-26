@@ -275,7 +275,7 @@ export function AuthScreen() {
                     />
                   </div>
                 </div>
-                <Button type="submit" size="lg" disabled={loading} className="w-full">
+                <Button type="submit" variant="gradient" size="lg" disabled={loading} className="w-full">
                   {loading ? (
                     <>
                       <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -345,7 +345,7 @@ export function AuthScreen() {
                   </div>
                   <PasswordStrengthMeter password={resetOTP.join("") + "demo"} />
                 </div>
-                <Button type="submit" size="lg" disabled={loading} className="w-full">
+                <Button type="submit" variant="gradient" size="lg" disabled={loading} className="w-full">
                   {loading ? (
                     <>
                       <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -490,7 +490,7 @@ export function AuthScreen() {
                     </motion.div>
                   )}
 
-                  <Button type="submit" size="lg" disabled={loading} className="w-full">
+                  <Button type="submit" variant="gradient" size="lg" disabled={loading} className="w-full">
                     {loading ? (
                       <>
                         <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
