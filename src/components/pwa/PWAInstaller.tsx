@@ -14,11 +14,14 @@ export function PWAInstaller() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!("serviceWorker" in navigator)) return;
+    // Only register service worker in production — in dev, it causes stale
+    // content issues and interferes with HMR
+    if (process.env.NODE_ENV !== "production") return;
 
     const register = async () => {
       try {
         await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-        console.info("[PWA] Service worker registered");
+        console.info("[PWA] Service worker registered (production)");
       } catch (err) {
         console.warn("[PWA] SW registration failed:", err);
       }

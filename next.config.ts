@@ -50,12 +50,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false, // Don't expose "X-Powered-By: Next.js"
   compress: true, // gzip responses
 
-  // Don't ignore TypeScript or ESLint errors in production builds
+  // Don't ignore TypeScript errors in production builds
   typescript: {
     ignoreBuildErrors: false,
-  },
-  eslint: {
-    ignoreDuringBuilds: false,
   },
 
   // Image optimization
