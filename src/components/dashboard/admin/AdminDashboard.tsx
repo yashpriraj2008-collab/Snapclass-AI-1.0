@@ -27,6 +27,10 @@ import { cn } from "@/lib/utils";
 import { NotificationsPage, SessionsCard } from "../shared/ExtraPages";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { CreateModal, ImportModal, downloadReport } from "../shared/ActionModals";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function AdminDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
@@ -389,7 +393,20 @@ function Students() {
                   <td className="px-4 py-3 text-right tabular-nums">{s.performance}%</td>
                   <td className="px-4 py-3"><StatusBadge status={s.status} /></td>
                   <td className="px-4 py-3 text-right">
-                    <button className="text-muted-foreground hover:text-foreground"><MoreHorizontal className="h-4 w-4" /></button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button className="text-muted-foreground hover:text-foreground"><MoreHorizontal className="h-4 w-4" /></button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => toast.info(`Viewing ${s.name}`)}>View Profile</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => toast.info(`Editing ${s.name}`)}>Edit Student</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => toast.success(`Attendance report for ${s.name} downloaded`)}>Download Report</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="text-rose-600 focus:text-rose-600" onClick={() => toast.info(`Remove ${s.name}?`)}>
+                          Remove Student
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </td>
                 </tr>
               ))}
