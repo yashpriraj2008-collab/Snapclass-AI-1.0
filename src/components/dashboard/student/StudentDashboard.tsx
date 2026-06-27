@@ -25,6 +25,7 @@ import {
   NotificationsPage as _NP, HomeworkPage, TimetablePage, NoticesPage,
   AIInsightsPage, SessionsCard,
 } from "../shared/ExtraPages";
+import { FaceIDAttendance } from "./FaceIDAttendance";
 
 export function StudentDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
@@ -39,7 +40,7 @@ export function StudentDashboard() {
     case "homework": return <HomeworkPage viewer="student" />;
     case "notices": return <NoticesPage />;
     case "ai-insights": return <AIInsightsPage />;
-    case "faceid": return <FaceIDPage />;
+    case "faceid": return <FaceIDAttendance />;
     case "settings": return <SettingsPage />;
     default: return <Overview />;
   }
