@@ -314,10 +314,15 @@ function SidebarContent({
       {/* Nav */}
       <nav className={cn("flex-1 overflow-y-auto scrollbar-thin py-3", collapsed ? "px-2" : "px-3")}>
         <ul className="space-y-0.5">
-          {nav.map((item) => {
+          {nav.map((item, navIndex) => {
             const active = activePage === item.page;
             return (
-              <li key={item.page}>
+              <motion.li
+                key={item.page}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.2, delay: Math.min(navIndex * 0.03, 0.3), ease: [0.16, 1, 0.3, 1] }}
+              >
                 <button
                   onClick={() => onNavigate(item.page)}
                   className={cn(
@@ -351,7 +356,7 @@ function SidebarContent({
                     </span>
                   )}
                 </button>
-              </li>
+              </motion.li>
             );
           })}
         </ul>

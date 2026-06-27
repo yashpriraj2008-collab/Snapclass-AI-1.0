@@ -250,7 +250,7 @@ function SubjectsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04 }}
             whileHover={{ y: -2 }}
-            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift"
+            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
@@ -368,7 +368,8 @@ function PerformancePage() {
                 <div className="h-2 overflow-hidden rounded-full bg-muted">
                   <motion.div
                     initial={{ width: 0 }}
-                    animate={{ width: `${s.performance}%` }}
+                    whileInView={{ width: `${s.performance}%` }}
+                    viewport={{ once: true }}
                     transition={{ delay: i * 0.05 + 0.2, duration: 0.6 }}
                     className="h-full rounded-full"
                     style={{ background: s.color }}

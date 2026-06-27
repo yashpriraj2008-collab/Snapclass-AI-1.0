@@ -16,7 +16,7 @@ import {
   teacherClassPerformance, adminStudents,
 } from "@/lib/mock-data";
 import { MetricCard, StatusBadge, InitialsAvatar, EmptyState } from "@/components/shared";
-import { PageHeader, DashCard, SectionTitle } from "../shared/DashParts";
+import { PageHeader, DashCard, SectionTitle, AnimatedRow } from "../shared/DashParts";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -184,7 +184,7 @@ function AttendancePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
             whileHover={{ y: -2 }}
-            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift"
+            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
           >
             <div className="flex items-start justify-between">
               <div>
@@ -251,7 +251,7 @@ function ClassesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
             whileHover={{ y: -2 }}
-            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift"
+            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
@@ -299,8 +299,8 @@ function StudentsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {adminStudents.map((s) => (
-                <tr key={s.id} className="hover:bg-muted/30">
+              {adminStudents.map((s, i) => (
+                <AnimatedRow key={s.id} index={i} className="hover:bg-muted/30">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
                       <InitialsAvatar name={s.name} color={s.avatarColor} size="sm" />
@@ -319,7 +319,7 @@ function StudentsPage() {
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums">{s.performance}%</td>
                   <td className="px-4 py-3"><StatusBadge status={s.status} /></td>
-                </tr>
+                </AnimatedRow>
               ))}
             </tbody>
           </table>

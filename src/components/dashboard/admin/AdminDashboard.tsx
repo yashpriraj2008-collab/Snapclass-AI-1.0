@@ -20,7 +20,7 @@ import {
   attendanceRoster, attendanceAnalytics,
 } from "@/lib/mock-data";
 import { MetricCard, StatusBadge, InitialsAvatar, EmptyState } from "@/components/shared";
-import { PageHeader, DashCard, SectionTitle } from "../shared/DashParts";
+import { PageHeader, DashCard, SectionTitle, AnimatedRow } from "../shared/DashParts";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -94,9 +94,9 @@ function Overview() {
         </div>
       </DashCard>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <motion.div initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06 } } }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {adminMetrics.map((m, i) => <MetricCard key={m.label} metric={m} index={i} />)}
-      </div>
+      </motion.div>
 
       <div className="grid gap-4 lg:grid-cols-12">
         <DashCard className="lg:col-span-8 p-6">
@@ -239,7 +239,7 @@ function Teachers() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04 }}
             whileHover={{ y: -2 }}
-            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift"
+            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
@@ -372,8 +372,8 @@ function Students() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {filtered.map((s) => (
-                <tr key={s.id} className="hover:bg-muted/30">
+              {filtered.map((s, i) => (
+                <AnimatedRow key={s.id} index={i} className="hover:bg-muted/30">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
                       <InitialsAvatar name={s.name} color={s.avatarColor} size="sm" />
@@ -408,7 +408,7 @@ function Students() {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </td>
-                </tr>
+                </AnimatedRow>
               ))}
             </tbody>
           </table>
@@ -445,7 +445,7 @@ function Classes() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04 }}
             whileHover={{ y: -2 }}
-            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift"
+            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
           >
             <div className="flex items-start justify-between">
               <div>
@@ -505,7 +505,7 @@ function Subjects() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04 }}
             whileHover={{ y: -2 }}
-            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift"
+            className="rounded-2xl border border-border bg-card p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
           >
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ background: s.color }}>
@@ -1177,7 +1177,7 @@ function Analytics() {
     <div className="space-y-6">
       <PageHeader title="Analytics" subtitle="Institute-wide insights across attendance, performance, and engagement." />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <motion.div initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06 } } }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: "Avg attendance", value: "87.4%", delta: "+2.1pp", icon: <ClipboardCheck className="h-4 w-4" /> },
           { label: "Top performer", value: "12-A", delta: "94%", icon: <TrendingUp className="h-4 w-4" /> },
@@ -1196,7 +1196,7 @@ function Analytics() {
             <div className="text-xs text-muted-foreground">{m.label} • <span className="text-emerald-600">{m.delta}</span></div>
           </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <DashCard className="p-6">
