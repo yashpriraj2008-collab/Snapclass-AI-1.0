@@ -30,10 +30,10 @@ const sections = [
   {
     title: "Company",
     links: [
-      { label: "About", href: "#" },
-      { label: "Blog", href: "#" },
-      { label: "Careers", href: "#" },
-      { label: "Press kit", href: "#" },
+      { label: "About", href: "#features" },
+      { label: "Blog", href: "#", action: "contact" },
+      { label: "Careers", href: "#", action: "contact" },
+      { label: "Press kit", href: "#", action: "contact" },
       { label: "Contact", href: "#", action: "contact" },
     ],
   },

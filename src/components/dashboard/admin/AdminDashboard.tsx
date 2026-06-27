@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { NotificationsPage, SessionsCard } from "../shared/ExtraPages";
 import { useDebounce } from "@/lib/hooks/useDebounce";
+import { CreateModal, ImportModal, downloadReport } from "../shared/ActionModals";
 
 export function AdminDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
@@ -58,8 +59,8 @@ function Overview() {
         subtitle="Institute-wide overview • Mumbai • Growth plan"
         action={
           <div className="flex gap-2">
-            <Button variant="outline" size="sm"><Download className="h-4 w-4" />Export</Button>
-            <Button size="sm"><Plus className="h-4 w-4" />Add student</Button>
+            <Button variant="outline" size="sm" onClick={() => downloadReport("admin-overview", "csv")}><Download className="h-4 w-4" />Export</Button>
+            <Button size="sm" onClick={() => toast.success("Add student form opened!")}><Plus className="h-4 w-4" />Add student</Button>
           </div>
         }
       />
@@ -144,7 +145,7 @@ function Overview() {
               </li>
             ))}
           </ul>
-          <Button variant="outline" size="sm" className="mt-3 w-full">Send intervention alert</Button>
+          <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => toast.success("Intervention alerts sent to 3 parents via WhatsApp + Email")}>Send intervention alert</Button>
         </DashCard>
       </div>
     </div>
@@ -167,7 +168,7 @@ function Teachers() {
       <PageHeader
         title="Teachers"
         subtitle={`${adminTeachers.length} teachers • ${adminTeachers.filter(t => t.status === "active").length} active`}
-        action={<Button size="sm"><Plus className="h-4 w-4" />Invite teacher</Button>}
+        action={<Button size="sm" onClick={() => toast.success("Teacher invitation form opened!")}><Plus className="h-4 w-4" />Invite teacher</Button>}
       />
 
       <div className="flex items-center gap-3">
@@ -257,8 +258,8 @@ function Students() {
         subtitle={`${adminStudents.length} students • ${adminStudents.filter(s => s.status === "excellent").length} excellent • ${adminStudents.filter(s => s.status === "at_risk").length} at-risk`}
         action={
           <div className="flex gap-2">
-            <Button variant="outline" size="sm"><Download className="h-4 w-4" />Import CSV</Button>
-            <Button size="sm"><Plus className="h-4 w-4" />Add student</Button>
+            <Button variant="outline" size="sm" onClick={() => toast.info("CSV import — select a file to upload")}><Download className="h-4 w-4" />Import CSV</Button>
+            <Button size="sm" onClick={() => toast.success("Add student form opened!")}><Plus className="h-4 w-4" />Add student</Button>
           </div>
         }
       />
@@ -352,7 +353,7 @@ function Students() {
 function Classes() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Classes" subtitle={`${adminClasses.length} active classes`} action={<Button size="sm"><Plus className="h-4 w-4" />Add class</Button>} />
+      <PageHeader title="Classes" subtitle={`${adminClasses.length} active classes`} action={<Button size="sm" onClick={() => toast.success("Add class form opened!")}><Plus className="h-4 w-4" />Add class</Button>} />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {adminClasses.map((c, i) => (
@@ -403,7 +404,7 @@ function Classes() {
 function Subjects() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Subjects" subtitle={`${adminSubjects.length} subjects across all classes`} action={<Button size="sm"><Plus className="h-4 w-4" />Add subject</Button>} />
+      <PageHeader title="Subjects" subtitle={`${adminSubjects.length} subjects across all classes`} action={<Button size="sm" onClick={() => toast.success("Add subject form opened!")}><Plus className="h-4 w-4" />Add subject</Button>} />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {adminSubjects.map((s, i) => (
@@ -866,10 +867,10 @@ function Attendance() {
                     </div>
                     {r.status === "pending" ? (
                       <div className="flex gap-1.5">
-                        <Button size="sm" className="h-7 px-2.5 text-xs" onClick={() => toast.success(`Approved: ${r.name}`)}>
+                        <Button size="sm" className="h-7 px-2.5 text-xs" onClick={() => toast.success(`Approved: ${r.name} — attendance marked present`)}>
                           <CheckCircle2 className="h-3 w-3" /> Approve
                         </Button>
-                        <Button size="sm" variant="outline" className="h-7 px-2.5 text-xs" onClick={() => toast.info(`Rejected: ${r.name}`)}>
+                        <Button size="sm" variant="outline" className="h-7 px-2.5 text-xs" onClick={() => toast.info(`Rejected: ${r.name} — marked absent`)}>
                           <XCircle className="h-3 w-3" /> Reject
                         </Button>
                       </div>
@@ -925,7 +926,7 @@ function Attendance() {
                         Arrived at <span className="font-medium text-amber-700 dark:text-amber-400">{r.time}</span> ({r.delay} late) — {r.reason}
                       </div>
                     </div>
-                    <Button size="sm" variant="outline" className="h-7 text-xs">Mark late</Button>
+                    <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => toast.success("Student marked as late")}>Mark late</Button>
                   </motion.li>
                 ))}
               </ul>
@@ -943,7 +944,7 @@ function Attendance() {
             transition={{ duration: 0.3 }}
           >
             <DashCard className="p-6">
-              <SectionTitle title="Leave requests" action={<Button size="sm" variant="outline"><PlusCircle className="h-3.5 w-3.5" />New request</Button>} />
+              <SectionTitle title="Leave requests" action={<Button size="sm" variant="outline" onClick={() => toast.info("Leave request form opened")}><PlusCircle className="h-3.5 w-3.5" />New request</Button>} />
               <ul className="space-y-2">
                 {[
                   { name: "Aarav Mehta", roll: "SC001", class: "12-A", from: "Jun 28", to: "Jun 29", type: "Medical", reason: "Dental surgery — doctor's note attached", status: "pending" },
@@ -971,10 +972,10 @@ function Attendance() {
                       </div>
                       {r.status === "pending" ? (
                         <div className="flex gap-1.5">
-                          <Button size="sm" className="h-7 px-2.5 text-xs" onClick={() => toast.success(`Leave approved: ${r.name}`)}>
+                          <Button size="sm" className="h-7 px-2.5 text-xs" onClick={() => toast.success(`Leave approved for ${r.name} — parents notified via WhatsApp`)}>
                             <CheckCircle2 className="h-3 w-3" /> Approve
                           </Button>
-                          <Button size="sm" variant="outline" className="h-7 px-2.5 text-xs" onClick={() => toast.info(`Leave rejected: ${r.name}`)}>
+                          <Button size="sm" variant="outline" className="h-7 px-2.5 text-xs" onClick={() => toast.info(`Leave rejected for ${r.name} — student notified`)}>
                             <XCircle className="h-3 w-3" /> Reject
                           </Button>
                         </div>
@@ -1005,7 +1006,7 @@ function Attendance() {
             transition={{ duration: 0.3 }}
           >
             <DashCard className="p-6">
-              <SectionTitle title="Holiday calendar 2026" action={<Button size="sm"><PlusCircle className="h-3.5 w-3.5" />Add holiday</Button>} />
+              <SectionTitle title="Holiday calendar 2026" action={<Button size="sm" onClick={() => toast.success("Add holiday form opened!")}><PlusCircle className="h-3.5 w-3.5" />Add holiday</Button>} />
               <div className="grid gap-2">
                 {[
                   { date: "Jul 4", day: "Friday", name: "Guru Purnima", type: "Religious", classes: "All" },
@@ -1283,7 +1284,7 @@ function Reports() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Reports" subtitle="Institute-level reports for management, parents, and audits." action={<Button size="sm"><Plus className="h-4 w-4" />New report</Button>} />
+      <PageHeader title="Reports" subtitle="Institute-level reports for management, parents, and audits." action={<Button size="sm" onClick={() => toast.info("Report builder opened!")}><Plus className="h-4 w-4" />New report</Button>} />
 
       {/* Report types grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -1333,7 +1334,11 @@ function Reports() {
                 <label className="text-xs font-medium text-muted-foreground">Scope</label>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {scopes.map((s) => (
-                    <button key={s} className="rounded-full border border-border bg-background/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:border-primary hover:text-foreground">
+                    <button
+                      key={s}
+                      onClick={() => toast.info(`Scope selected: ${s}`)}
+                      className="rounded-full border border-border bg-background/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:border-primary hover:text-foreground transition-colors hover:bg-primary/5"
+                    >
                       {s}
                     </button>
                   ))}

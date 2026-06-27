@@ -26,6 +26,7 @@ import {
   AIInsightsPage, SessionsCard,
 } from "../shared/ExtraPages";
 import { FaceIDAttendance } from "./FaceIDAttendance";
+import { downloadReport, FileUploadModal } from "../shared/ActionModals";
 
 export function StudentDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
@@ -52,7 +53,7 @@ function Overview() {
       <PageHeader
         title="Hi Aarav 👋"
         subtitle="Your attendance and performance snapshot for this term."
-        action={<Button size="sm"><Download className="h-4 w-4" />Download report</Button>}
+        action={<Button size="sm" onClick={() => downloadReport("student-performance", "csv")}><Download className="h-4 w-4" />Download report</Button>}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -149,7 +150,7 @@ function Overview() {
 function AttendancePage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="My attendance" subtitle="Subject-wise attendance with history and trends." action={<Button size="sm"><Download className="h-4 w-4" />Export</Button>} />
+      <PageHeader title="My attendance" subtitle="Subject-wise attendance with history and trends." action={<Button size="sm" onClick={() => downloadReport("student-attendance", "csv")}><Download className="h-4 w-4" />Export</Button>} />
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[

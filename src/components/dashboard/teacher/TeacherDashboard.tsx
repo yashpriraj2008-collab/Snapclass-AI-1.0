@@ -65,7 +65,7 @@ function Overview() {
       <div className="grid gap-4 lg:grid-cols-12">
         {/* Today's classes */}
         <DashCard className="lg:col-span-7 p-6">
-          <SectionTitle title="Today's classes" action={<button className="text-xs text-primary hover:underline">View calendar</button>} />
+          <SectionTitle title="Today's classes" action={<button className="text-xs text-primary hover:underline" onClick={() => toast.info("Calendar view coming soon")}>View calendar</button>} />
           <ul className="space-y-2">
             {teacherTodayClasses.map((c, i) => (
               <motion.li
@@ -332,7 +332,7 @@ function StudentsPage() {
 function ReportsPage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Reports" subtitle="Class-wise and student-wise reports for your subjects." action={<Button size="sm"><Plus className="h-4 w-4" />New report</Button>} />
+      <PageHeader title="Reports" subtitle="Class-wise and student-wise reports for your subjects." action={<Button size="sm" onClick={() => toast.info("Report builder opened")}><Plus className="h-4 w-4" />New report</Button>} />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {[

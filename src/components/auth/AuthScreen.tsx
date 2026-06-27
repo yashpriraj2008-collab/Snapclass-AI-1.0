@@ -528,8 +528,8 @@ export function AuthScreen() {
                       />
                       <label htmlFor="terms" className="text-xs text-muted-foreground">
                         I agree to the{" "}
-                        <a href="#" className="font-medium text-primary hover:underline">Terms</a> and{" "}
-                        <a href="#" className="font-medium text-primary hover:underline">Privacy Policy</a>
+                        <a href="#" onClick={(e) => { e.preventDefault(); toast.info("Terms of Service — coming soon"); }} className="font-medium text-primary hover:underline">Terms</a> and{" "}
+                        <a href="#" onClick={(e) => { e.preventDefault(); toast.info("Privacy Policy — coming soon"); }} className="font-medium text-primary hover:underline">Privacy Policy</a>
                       </label>
                     </motion.div>
                   )}

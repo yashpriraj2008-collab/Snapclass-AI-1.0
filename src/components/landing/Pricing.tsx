@@ -143,7 +143,7 @@ export function Pricing() {
               Talk to us about Enterprise — custom AI fine-tuning, dedicated infra, and white-glove onboarding.
             </p>
           </div>
-          <Button variant="outline" className="shrink-0">
+          <Button variant="outline" className="shrink-0" onClick={() => useAppStore.getState().goContact()}>
             Book a demo
             <ArrowRight className="h-4 w-4" />
           </Button>

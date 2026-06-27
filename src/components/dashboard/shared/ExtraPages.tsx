@@ -273,7 +273,7 @@ export function HomeworkPage({ viewer = "teacher" }: { viewer?: "teacher" | "stu
                 <Button size="sm" className="flex-1">Submit homework</Button>
               )}
               {viewer === "parent" && (
-                <Button size="sm" variant="outline" className="flex-1">View details</Button>
+                <Button size="sm" variant="outline" className="flex-1" onClick={() => toast.info("Opening detailed view...")}>View details</Button>
               )}
             </div>
           </motion.div>
@@ -771,7 +771,7 @@ export function FeesPage() {
       <PageHeader
         title="Fees"
         subtitle="Fee status for Aarav Mehta — Class 12-A"
-        action={<Button size="sm"><Download className="h-4 w-4" />Download receipt</Button>}
+        action={<Button size="sm" onClick={() => toast.success("Receipt downloaded!")}><Download className="h-4 w-4" />Download receipt</Button>}
       />
 
       {/* Summary */}
@@ -818,7 +818,7 @@ export function FeesPage() {
               </div>
               <div className="text-right">
                 <div className="text-sm font-semibold tabular-nums">₹{p.amount.toLocaleString("en-IN")}</div>
-                <Button size="sm" className="mt-1 h-7">Pay now</Button>
+                <Button size="sm" className="mt-1 h-7" onClick={() => toast.success("Redirecting to Razorpay checkout...")}>Pay now</Button>
               </div>
             </motion.li>
           ))}

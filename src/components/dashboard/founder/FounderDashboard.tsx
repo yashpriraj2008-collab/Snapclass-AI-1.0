@@ -19,6 +19,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { NotificationsPage, PaymentsPage, AIUsagePage, SessionsCard } from "../shared/ExtraPages";
+import { CreateModal, downloadReport } from "../shared/ActionModals";
 
 export function FounderDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
@@ -42,6 +43,7 @@ export function FounderDashboard() {
 // Overview
 // ─────────────────────────────────────────────────────────────
 function Overview() {
+  const [showCreate, setShowCreate] = useState(false);
   return (
     <div className="space-y-6">
       <PageHeader
@@ -49,8 +51,8 @@ function Overview() {
         subtitle="Real-time view of MRR, institutes, users, and growth across all tenants."
         action={
           <div className="flex gap-2">
-            <Button variant="outline" size="sm"><Download className="h-4 w-4" />Export</Button>
-            <Button size="sm"><Plus className="h-4 w-4" />New institute</Button>
+            <Button variant="outline" size="sm" onClick={() => downloadReport("founder-overview", "csv")}><Download className="h-4 w-4" />Export</Button>
+            <Button size="sm" onClick={() => setShowCreate(true)}><Plus className="h-4 w-4" />New institute</Button>
           </div>
         }
       />
@@ -145,7 +147,7 @@ function Overview() {
       {/* Recent activity + alerts */}
       <div className="grid gap-4 lg:grid-cols-12">
         <DashCard className="lg:col-span-8 p-6">
-          <SectionTitle title="Recent activity" action={<button className="text-xs text-primary hover:underline">View all</button>} />
+          <SectionTitle title="Recent activity" action={<button className="text-xs text-primary hover:underline" onClick={() => toast.info("Opening full activity log")}>View all</button>} />
           <ul className="space-y-3">
             {founderActivity.map((a, i) => (
               <motion.li
@@ -202,15 +204,26 @@ function Overview() {
               </div>
             ))}
           </div>
-          <Button variant="outline" size="sm" className="mt-3 w-full">View all alerts</Button>
+          <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => toast.info("All alerts reviewed — no new alerts")}>View all alerts</Button>
         </DashCard>
       </div>
+      <CreateModal
+        open={showCreate}
+        onClose={() => setShowCreate(false)}
+        title="Create New Institute"
+        fields={[
+          { key: "name", label: "Institute Name", placeholder: "Sunrise Academy", required: true },
+          { key: "city", label: "City", placeholder: "Mumbai" },
+          { key: "admin_email", label: "Admin Email", type: "email", placeholder: "admin@school.edu", required: true },
+          { key: "plan", label: "Plan", placeholder: "starter / growth / scale" },
+        ]}
+        onSubmit={(data) => {
+          toast.success(`Institute "${data.name || "New Institute"}" created successfully!`);
+        }}
+      />
     </div>
   );
 }
-
-// ─────────────────────────────────────────────────────────────
-// Institutes
 // ─────────────────────────────────────────────────────────────
 function Institutes() {
   const [filter, setFilter] = useState<"all" | "active" | "trial" | "past_due">("all");
@@ -221,7 +234,7 @@ function Institutes() {
       <PageHeader
         title="Institutes"
         subtitle={`${founderInstitutes.length} total institutes • ${founderInstitutes.filter(i => i.status === "active").length} active • ${founderInstitutes.filter(i => i.status === "trial").length} on trial`}
-        action={<Button size="sm"><Plus className="h-4 w-4" />Provision institute</Button>}
+        action={<Button size="sm" onClick={() => toast.success("Access code generated for new institute!")}><Plus className="h-4 w-4" />Provision institute</Button>}
       />
 
       {/* Filter tabs */}
@@ -291,7 +304,10 @@ function Institutes() {
 
             <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
               <span className="text-xs font-medium text-muted-foreground">{inst.plan} plan</span>
-              <button className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+              <button
+                onClick={() => toast.success(`Opening ${inst.name} details...`)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
                 View <ArrowUpRight className="h-3 w-3" />
               </button>
             </div>
@@ -322,7 +338,7 @@ function Subscriptions() {
       <PageHeader
         title="Subscriptions"
         subtitle="MRR, ARR, plan distribution, and payment health."
-        action={<Button size="sm"><Download className="h-4 w-4" />Export CSV</Button>}
+        action={<Button size="sm" onClick={() => downloadReport("subscriptions", "csv")}><Download className="h-4 w-4" />Export CSV</Button>}
       />
 
       {/* Top metrics */}
@@ -529,7 +545,7 @@ function Reports() {
       <PageHeader
         title="Reports"
         subtitle="Auto-generated reports for board meetings, ops reviews, and investor updates."
-        action={<Button size="sm"><Plus className="h-4 w-4" />Schedule report</Button>}
+        action={<Button size="sm" onClick={() => toast.info("Report scheduler opened — set a recurring schedule")}><Plus className="h-4 w-4" />Schedule report</Button>}
       />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -622,8 +638,8 @@ function SettingsPage() {
           </div>
         </div>
         <div className="mt-4 flex gap-2">
-          <Button size="sm">Save changes</Button>
-          <Button variant="outline" size="sm">Reset password</Button>
+          <Button size="sm" onClick={() => toast.success("Profile saved successfully!")}>Save changes</Button>
+          <Button variant="outline" size="sm" onClick={() => toast.info("Password reset link sent to your email")}>Reset password</Button>
         </div>
       </DashCard>
 
