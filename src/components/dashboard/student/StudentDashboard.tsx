@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ScanFace, BookOpen, Award, ClipboardCheck, Settings as SettingsIcon,
   Camera, CheckCircle2, Shield, Cpu, TrendingUp, Clock, Calendar,
-  ChevronRight, Bell, Download,
+  ChevronRight, Bell, Download, Plus,
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -26,6 +26,7 @@ import {
   AIInsightsPage, SessionsCard,
 } from "../shared/ExtraPages";
 import { FaceIDAttendance } from "./FaceIDAttendance";
+import { CreateModal } from "../shared/ActionModals";
 import { downloadReport, FileUploadModal } from "../shared/ActionModals";
 
 export function StudentDashboard() {
@@ -148,9 +149,23 @@ function Overview() {
 }
 
 function AttendancePage() {
+  const [subjectFilter, setSubjectFilter] = useState("All subjects");
+  const [monthFilter, setMonthFilter] = useState("All months");
+  const subjects = ["All subjects", "Mathematics", "Physics", "Chemistry", "English", "Biology", "Computer Science"];
+  const months = ["All months", "June 2026", "May 2026", "April 2026", "March 2026"];
   return (
     <div className="space-y-6">
       <PageHeader title="My attendance" subtitle="Subject-wise attendance with history and trends." action={<Button size="sm" onClick={() => downloadReport("student-attendance", "csv")}><Download className="h-4 w-4" />Export</Button>} />
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-3">
+        <select value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)} className="h-9 rounded-lg border border-border bg-card px-3 text-sm font-medium focus:border-primary focus:outline-none">
+          {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+        <select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} className="h-9 rounded-lg border border-border bg-card px-3 text-sm font-medium focus:border-primary focus:outline-none">
+          {months.map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[
@@ -208,9 +223,24 @@ function AttendancePage() {
 }
 
 function SubjectsPage() {
+  const [showJoin, setShowJoin] = useState(false);
   return (
     <div className="space-y-6">
-      <PageHeader title="My subjects" subtitle={`${studentSubjects.length} subjects enrolled this term`} />
+      <PageHeader title="My subjects" subtitle={`${studentSubjects.length} subjects enrolled this term`} action={<Button size="sm" onClick={() => setShowJoin(true)}><Plus className="h-4 w-4" />Join Subject</Button>} />
+
+      {/* Join Subject card */}
+      <DashCard className="p-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <BookOpen className="h-4 w-4" />
+          </div>
+          <div className="flex-1">
+            <div className="text-sm font-medium">Have a subject code?</div>
+            <div className="text-xs text-muted-foreground">Enter the SC-xxx code shared by your teacher to enroll.</div>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => setShowJoin(true)}>Enter Code</Button>
+        </div>
+      </DashCard>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {studentSubjects.map((s, i) => (
@@ -252,6 +282,21 @@ function SubjectsPage() {
           </motion.div>
         ))}
       </div>
+      <CreateModal open={showJoin} onClose={() => setShowJoin(false)} title="Join Subject"
+        fields={[
+          { key: "code", label: "Subject Code", placeholder: "SC-ABC123", required: true },
+        ]}
+        onSubmit={(data) => {
+          const code = data.code?.trim().toUpperCase() || "";
+          if (code.startsWith("STU-")) {
+            toast.error("This is a Student Code. Use Subject Code starting with SC-.");
+          } else if (!code.startsWith("SC-")) {
+            toast.error("Invalid code. Subject codes start with SC-.");
+          } else {
+            toast.success(`Successfully joined subject with code ${code}!`);
+          }
+        }}
+      />
     </div>
   );
 }

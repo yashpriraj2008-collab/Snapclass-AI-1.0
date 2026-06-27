@@ -31,7 +31,7 @@ import { CreateModal, ImportModal, downloadReport } from "../shared/ActionModals
 export function AdminDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
     | "overview" | "teachers" | "students" | "classes" | "subjects"
-    | "attendance" | "analytics" | "reports" | "notifications" | "settings";
+    | "attendance" | "analytics" | "reports" | "billing" | "notifications" | "settings";
 
   switch (page) {
     case "overview": return <Overview />;
@@ -42,6 +42,7 @@ export function AdminDashboard() {
     case "attendance": return <Attendance />;
     case "analytics": return <Analytics />;
     case "reports": return <Reports />;
+    case "billing": return <BillingPage />;
     case "notifications": return <NotificationsPage roleLabel="admin" />;
     case "settings": return <SettingsPage />;
     default: return <Overview />;
@@ -52,6 +53,14 @@ export function AdminDashboard() {
 // Overview
 // ─────────────────────────────────────────────────────────────
 function Overview() {
+  const [showEdit, setShowEdit] = useState(false);
+  const setupSteps = [
+    { label: "Class created", done: true },
+    { label: "Subject added", done: true },
+    { label: "Teacher added", done: true },
+    { label: "Teacher assigned", done: true },
+    { label: "Student added", done: true },
+  ];
   return (
     <div className="space-y-6">
       <PageHeader
@@ -59,11 +68,27 @@ function Overview() {
         subtitle="Institute-wide overview • Mumbai • Growth plan"
         action={
           <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setShowEdit(true)}><SettingsIcon className="h-4 w-4" />Edit Profile</Button>
             <Button variant="outline" size="sm" onClick={() => downloadReport("admin-overview", "csv")}><Download className="h-4 w-4" />Export</Button>
             <Button size="sm" onClick={() => toast.success("Add student form opened!")}><Plus className="h-4 w-4" />Add student</Button>
           </div>
         }
       />
+
+      {/* Setup Progress wizard */}
+      <DashCard className="p-5">
+        <SectionTitle title="Setup Progress" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {setupSteps.map((step, i) => (
+            <div key={step.label} className="text-center">
+              <div className="text-[11px] font-semibold text-muted-foreground mb-1">{step.label}</div>
+              <div className={cn("text-base font-bold", step.done ? "text-emerald-600" : "text-amber-500")}>
+                {step.done ? "Done" : "Pending"}
+              </div>
+            </div>
+          ))}
+        </div>
+      </DashCard>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {adminMetrics.map((m, i) => <MetricCard key={m.label} metric={m} index={i} />)}
@@ -148,6 +173,23 @@ function Overview() {
           <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => toast.success("Intervention alerts sent to 3 parents via WhatsApp + Email")}>Send intervention alert</Button>
         </DashCard>
       </div>
+
+      {/* Edit Institute Profile Modal */}
+      <CreateModal
+        open={showEdit}
+        onClose={() => setShowEdit(false)}
+        title="Edit Institute Profile"
+        fields={[
+          { key: "name", label: "Institute Name", placeholder: "Sunrise Academy", required: true },
+          { key: "city", label: "City", placeholder: "Mumbai" },
+          { key: "state", label: "State", placeholder: "Maharashtra" },
+          { key: "admin_name", label: "Admin Name", placeholder: "Priya Admin" },
+          { key: "admin_email", label: "Admin Email", type: "email", placeholder: "admin@sunrise.edu" },
+          { key: "admin_phone", label: "Admin Phone", placeholder: "+91 98765 43210" },
+          { key: "plan", label: "Plan (Starter/Growth/Scale/Enterprise)", placeholder: "Growth" },
+        ]}
+        onSubmit={(data) => toast.success(`Institute profile updated — ${data.name || "Sunrise Academy"}`)}
+      />
     </div>
   );
 }
@@ -157,6 +199,7 @@ function Overview() {
 // ─────────────────────────────────────────────────────────────
 function Teachers() {
   const [search, setSearch] = useState("");
+  const [showAdd, setShowAdd] = useState(false);
   const debouncedSearch = useDebounce(search, 200);
   const filtered = useMemo(() => adminTeachers.filter(t =>
     t.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
@@ -168,7 +211,7 @@ function Teachers() {
       <PageHeader
         title="Teachers"
         subtitle={`${adminTeachers.length} teachers • ${adminTeachers.filter(t => t.status === "active").length} active`}
-        action={<Button size="sm" onClick={() => toast.success("Teacher invitation form opened!")}><Plus className="h-4 w-4" />Invite teacher</Button>}
+        action={<Button size="sm" onClick={() => setShowAdd(true)}><Plus className="h-4 w-4" />Invite teacher</Button>}
       />
 
       <div className="flex items-center gap-3">
@@ -234,6 +277,15 @@ function Teachers() {
       {filtered.length === 0 && (
         <EmptyState icon={<BookOpen className="h-5 w-5" />} title="No teachers found" description="Try a different search." />
       )}
+      <CreateModal open={showAdd} onClose={() => setShowAdd(false)} title="Add New Teacher"
+        fields={[
+          { key: "name", label: "Full Name", placeholder: "Dr. Anil Sharma", required: true },
+          { key: "email", label: "Email", type: "email", placeholder: "anil@school.edu", required: true },
+          { key: "phone", label: "Phone", placeholder: "+91 98765 43210" },
+          { key: "subjects", label: "Subjects (comma-separated)", placeholder: "Mathematics, Statistics" },
+        ]}
+        onSubmit={(data) => toast.success(`Teacher "${data.name || "New Teacher"}" added successfully!`)}
+      />
     </div>
   );
 }
@@ -244,6 +296,8 @@ function Teachers() {
 function Students() {
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState<string>("all");
+  const [showAdd, setShowAdd] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const debouncedSearch = useDebounce(search, 200);
   const classes = useMemo(() => Array.from(new Set(adminStudents.map(s => s.className))), []);
   const filtered = useMemo(() => adminStudents.filter(s =>
@@ -258,8 +312,8 @@ function Students() {
         subtitle={`${adminStudents.length} students • ${adminStudents.filter(s => s.status === "excellent").length} excellent • ${adminStudents.filter(s => s.status === "at_risk").length} at-risk`}
         action={
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => toast.info("CSV import — select a file to upload")}><Download className="h-4 w-4" />Import CSV</Button>
-            <Button size="sm" onClick={() => toast.success("Add student form opened!")}><Plus className="h-4 w-4" />Add student</Button>
+            <Button variant="outline" size="sm" onClick={() => setShowImport(true)}><Download className="h-4 w-4" />Import CSV</Button>
+            <Button size="sm" onClick={() => setShowAdd(true)}><Plus className="h-4 w-4" />Add student</Button>
           </div>
         }
       />
@@ -343,6 +397,16 @@ function Students() {
           </table>
         </div>
       </DashCard>
+      <CreateModal open={showAdd} onClose={() => setShowAdd(false)} title="Add New Student"
+        fields={[
+          { key: "name", label: "Full Name", placeholder: "Aarav Mehta", required: true },
+          { key: "roll_no", label: "Roll Number", placeholder: "SC001", required: true },
+          { key: "email", label: "Email", type: "email", placeholder: "aarav@student.edu" },
+          { key: "class_name", label: "Class", placeholder: "12-A" },
+        ]}
+        onSubmit={(data) => toast.success(`Student "${data.name || "New Student"}" added successfully!`)}
+      />
+      <ImportModal open={showImport} onClose={() => setShowImport(false)} onImport={(file) => toast.success(`Importing ${file.name}... ${file.size} bytes`)} />
     </div>
   );
 }
@@ -351,9 +415,10 @@ function Students() {
 // Classes
 // ─────────────────────────────────────────────────────────────
 function Classes() {
+  const [showAdd, setShowAdd] = useState(false);
   return (
     <div className="space-y-6">
-      <PageHeader title="Classes" subtitle={`${adminClasses.length} active classes`} action={<Button size="sm" onClick={() => toast.success("Add class form opened!")}><Plus className="h-4 w-4" />Add class</Button>} />
+      <PageHeader title="Classes" subtitle={`${adminClasses.length} active classes`} action={<Button size="sm" onClick={() => setShowAdd(true)}><Plus className="h-4 w-4" />Add class</Button>} />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {adminClasses.map((c, i) => (
@@ -394,6 +459,14 @@ function Classes() {
           </motion.div>
         ))}
       </div>
+      <CreateModal open={showAdd} onClose={() => setShowAdd(false)} title="Add New Class"
+        fields={[
+          { key: "name", label: "Class Name", placeholder: "12-A Science", required: true },
+          { key: "grade", label: "Grade", placeholder: "12" },
+          { key: "section", label: "Section", placeholder: "A" },
+        ]}
+        onSubmit={(data) => toast.success(`Class "${data.name || "New Class"}" created successfully!`)}
+      />
     </div>
   );
 }
@@ -402,9 +475,10 @@ function Classes() {
 // Subjects
 // ─────────────────────────────────────────────────────────────
 function Subjects() {
+  const [showAdd, setShowAdd] = useState(false);
   return (
     <div className="space-y-6">
-      <PageHeader title="Subjects" subtitle={`${adminSubjects.length} subjects across all classes`} action={<Button size="sm" onClick={() => toast.success("Add subject form opened!")}><Plus className="h-4 w-4" />Add subject</Button>} />
+      <PageHeader title="Subjects" subtitle={`${adminSubjects.length} subjects across all classes`} action={<Button size="sm" onClick={() => setShowAdd(true)}><Plus className="h-4 w-4" />Add subject</Button>} />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {adminSubjects.map((s, i) => (
@@ -438,6 +512,15 @@ function Subjects() {
           </motion.div>
         ))}
       </div>
+      <CreateModal open={showAdd} onClose={() => setShowAdd(false)} title="Add New Subject"
+        fields={[
+          { key: "name", label: "Subject Name", placeholder: "Mathematics", required: true },
+          { key: "code", label: "Subject Code", placeholder: "MAT10" },
+          { key: "class_id", label: "Class", placeholder: "12-A" },
+          { key: "teacher_id", label: "Teacher", placeholder: "Dr. Anil Sharma" },
+        ]}
+        onSubmit={(data) => toast.success(`Subject "${data.name || "New Subject"}" created successfully!`)}
+      />
     </div>
   );
 }
@@ -1279,12 +1362,33 @@ function Reports() {
     { t: "GST invoice export", d: "All GST-compliant invoices for the selected period.", icon: <FileText className="h-4 w-4" />, color: "bg-zinc-500/10 text-zinc-600" },
   ];
   const [selected, setSelected] = useState<string | null>(null);
+  const [period, setPeriod] = useState("All Time");
   const formats = ["PDF", "Excel", "CSV", "Print", "Email", "Share"];
   const scopes = ["Student", "Teacher", "Class", "Institute", "Monthly", "Weekly", "Yearly"];
+  const periods = ["All Time", "Today", "This Week", "This Month", "Last Month", "Custom"];
 
   return (
     <div className="space-y-6">
       <PageHeader title="Reports" subtitle="Institute-level reports for management, parents, and audits." action={<Button size="sm" onClick={() => toast.info("Report builder opened!")}><Plus className="h-4 w-4" />New report</Button>} />
+
+      {/* Period filter */}
+      <div className="flex items-center gap-3">
+        <label className="text-xs font-medium text-muted-foreground">Period:</label>
+        <select
+          value={period}
+          onChange={(e) => setPeriod(e.target.value)}
+          className="h-9 rounded-lg border border-border bg-card px-3 text-sm font-medium focus:border-primary focus:outline-none"
+        >
+          {periods.map((p) => <option key={p} value={p}>{p}</option>)}
+        </select>
+        {period === "Custom" && (
+          <div className="flex items-center gap-2">
+            <input type="date" className="h-9 rounded-lg border border-border bg-card px-3 text-sm" />
+            <span className="text-xs text-muted-foreground">to</span>
+            <input type="date" className="h-9 rounded-lg border border-border bg-card px-3 text-sm" />
+          </div>
+        )}
+      </div>
 
       {/* Report types grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -1381,35 +1485,140 @@ function Reports() {
   );
 }
 
-function SettingsPage() {
+// ─────────────────────────────────────────────────────────────
+// Billing & Plan
+// ─────────────────────────────────────────────────────────────
+function BillingPage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Settings" subtitle="Manage your institute profile, branding, and preferences." />
+      <PageHeader title="Billing & Plan" subtitle="Manage your subscription, usage, and payment methods." />
+
+      {/* Current Plan */}
+      <DashCard className="p-6">
+        <SectionTitle title="Current Plan" />
+        <div className="flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4">
+          <div>
+            <div className="text-lg font-semibold">Growth Plan</div>
+            <div className="text-xs text-muted-foreground">₹8,999/month • Billed monthly • Active</div>
+          </div>
+          <StatusBadge status="active" />
+        </div>
+      </DashCard>
+
+      {/* Usage */}
+      <DashCard className="p-6">
+        <SectionTitle title="Usage" />
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[
+            { label: "Students", value: "482 / 1,000", pct: 48 },
+            { label: "Teachers", value: "28 / 10", pct: 280 },
+            { label: "AI Attendance", value: "184K faces", pct: 60 },
+            { label: "Storage", value: "12 GB / 50 GB", pct: 24 },
+          ].map((u) => (
+            <div key={u.label} className="rounded-xl border border-border bg-background/40 p-3">
+              <div className="text-xs text-muted-foreground">{u.label}</div>
+              <div className="text-sm font-semibold">{u.value}</div>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
+                <div className={cn("h-full rounded-full", u.pct > 100 ? "bg-rose-500" : "bg-primary")} style={{ width: `${Math.min(100, u.pct)}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </DashCard>
+
+      {/* Upgrade */}
+      <DashCard className="p-6">
+        <SectionTitle title="Upgrade Plan" />
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            { name: "Starter", price: "₹2,999/mo", features: "100 students, manual attendance" },
+            { name: "Growth", price: "₹8,999/mo", features: "1,000 students, AI attendance (Current)", current: true },
+            { name: "Scale", price: "₹24,999/mo", features: "5,000 students, multi-branch, API" },
+          ].map((p) => (
+            <div key={p.name} className={cn("rounded-xl border p-4", p.current ? "border-primary bg-primary/5" : "border-border bg-background/40")}>
+              <div className="text-sm font-semibold">{p.name}</div>
+              <div className="text-xs text-muted-foreground">{p.price}</div>
+              <div className="mt-1 text-[11px] text-muted-foreground">{p.features}</div>
+              {p.current ? (
+                <div className="mt-2 text-center text-xs font-medium text-primary">Current Plan</div>
+              ) : (
+                <Button size="sm" variant="outline" className="mt-2 w-full" onClick={() => toast.success(`Upgrade to ${p.name} initiated — redirecting to Razorpay...`)}>
+                  Upgrade
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+      </DashCard>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Settings — institute-specific fields
+// ─────────────────────────────────────────────────────────────
+function SettingsPage() {
+  const [showEdit, setShowEdit] = useState(false);
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Settings" subtitle="Manage your institute profile, branding, and preferences." action={<Button size="sm" onClick={() => setShowEdit(true)}><SettingsIcon className="h-4 w-4" />Edit Institute</Button>} />
+
+      {/* Institute-specific settings */}
+      <DashCard className="p-6">
+        <SectionTitle title="Institute Profile" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="text-xs font-medium text-muted-foreground">Institute Name</label>
+            <div className="mt-1 rounded-lg border border-border bg-background/40 px-3 py-2 text-sm">Sunrise Academy</div>
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted-foreground">Attendance Threshold</label>
+            <div className="mt-1 rounded-lg border border-border bg-background/40 px-3 py-2 text-sm">75%</div>
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted-foreground">Academic Year</label>
+            <div className="mt-1 rounded-lg border border-border bg-background/40 px-3 py-2 text-sm">2026-27</div>
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted-foreground">Admin Phone</label>
+            <div className="mt-1 rounded-lg border border-border bg-background/40 px-3 py-2 text-sm">+91 98765 43210</div>
+          </div>
+        </div>
+        <div className="mt-4 flex gap-2">
+          <Button size="sm" onClick={() => toast.success("Settings saved successfully!")}>Save settings</Button>
+        </div>
+      </DashCard>
+
+      {/* Other settings sections */}
       <div className="grid gap-4 md:grid-cols-2">
         {[
-          { t: "Institute profile", d: "Name, address, contact, logo.", icon: <GraduationCap className="h-4 w-4" /> },
           { t: "Academic year", d: "Terms, holidays, exam schedule.", icon: <Calendar className="h-4 w-4" /> },
           { t: "Branding", d: "Logo, colors, parent portal URL.", icon: <SettingsIcon className="h-4 w-4" /> },
           { t: "Notifications", d: "Email & SMS templates, alert rules.", icon: <Bell className="h-4 w-4" /> },
-          { t: "Billing", d: "Subscription, invoices, payment method.", icon: <FileText className="h-4 w-4" /> },
           { t: "Access control", d: "Role permissions, audit log.", icon: <Shield className="h-4 w-4" /> },
         ].map((s, i) => (
-          <motion.div
-            key={s.t}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.04 }}
-            className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft"
-          >
+          <motion.div key={s.t} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">{s.icon}</div>
             <div className="flex-1">
               <div className="text-sm font-semibold">{s.t}</div>
               <div className="text-xs text-muted-foreground">{s.d}</div>
             </div>
-            <button className="text-xs font-medium text-primary hover:underline">Edit</button>
+            <button className="text-xs font-medium text-primary hover:underline" onClick={() => toast.info(`Opening ${s.t} settings...`)}>Edit</button>
           </motion.div>
         ))}
       </div>
+
+      {/* Edit Institute Profile Modal */}
+      <CreateModal open={showEdit} onClose={() => setShowEdit(false)} title="Edit Institute Profile"
+        fields={[
+          { key: "name", label: "Institute Name", placeholder: "Sunrise Academy", required: true },
+          { key: "attendance_threshold", label: "Attendance Threshold (%)", placeholder: "75" },
+          { key: "academic_year", label: "Academic Year", placeholder: "2026-27" },
+          { key: "admin_phone", label: "Admin Phone", placeholder: "+91 98765 43210" },
+          { key: "admin_email", label: "Admin Email", type: "email", placeholder: "admin@sunrise.edu" },
+        ]}
+        onSubmit={(data) => toast.success(`Institute profile updated — ${data.name || "Sunrise Academy"}`)}
+      />
       <SessionsCard />
     </div>
   );

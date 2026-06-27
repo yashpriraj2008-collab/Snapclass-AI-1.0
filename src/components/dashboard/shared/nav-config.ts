@@ -35,6 +35,7 @@ export const adminNav: NavItem[] = [
   { label: "Attendance", page: "attendance", icon: ClipboardCheck },
   { label: "Analytics", page: "analytics", icon: BarChart3 },
   { label: "Reports", page: "reports", icon: FileText },
+  { label: "Billing", page: "billing", icon: CreditCard },
   { label: "Notifications", page: "notifications", icon: Bell },
   { label: "Settings", page: "settings", icon: Settings },
 ];

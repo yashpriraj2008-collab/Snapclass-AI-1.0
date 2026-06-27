@@ -28,6 +28,7 @@ export type AdminPage =
   | "attendance"
   | "analytics"
   | "reports"
+  | "billing"
   | "notifications"
   | "settings";
 
