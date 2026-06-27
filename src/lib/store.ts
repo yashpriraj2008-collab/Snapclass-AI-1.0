@@ -4,7 +4,8 @@ export type Role = "founder" | "admin" | "teacher" | "student" | "parent";
 export type View =
   | "landing"
   | "auth"
-  | "dashboard";
+  | "dashboard"
+  | "contact";
 
 export type FounderPage =
   | "overview"
@@ -94,6 +95,7 @@ interface AppState {
   goLanding: () => void;
   goAuth: (role?: Role) => void;
   goDashboard: (role: Role, page?: DashboardPage) => void;
+  goContact: () => void;
   setDashboardPage: (page: DashboardPage) => void;
   toggleSidebar: () => void;
   setMobileSidebar: (open: boolean) => void;
@@ -141,6 +143,8 @@ export const useAppStore = create<AppState>((set) => ({
       mobileSidebarOpen: false,
       user: roleUserMap[role],
     }),
+
+  goContact: () => set({ view: "contact" }),
 
   setDashboardPage: (page) => set({ dashboardPage: page, mobileSidebarOpen: false }),
 

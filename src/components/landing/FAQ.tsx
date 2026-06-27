@@ -15,6 +15,7 @@ import { ArrowRight, LifeBuoy } from "lucide-react";
 
 export function FAQ() {
   const goAuth = useAppStore((s) => s.goAuth);
+  const goContact = useAppStore((s) => s.goContact);
 
   return (
     <section id="faq" className="relative py-20 sm:py-28">
@@ -65,7 +66,7 @@ export function FAQ() {
             <h3 className="text-sm font-semibold">Still have questions?</h3>
             <p className="text-xs text-muted-foreground">Our team replies within 4 hours, Mon–Sat.</p>
           </div>
-          <Button variant="outline" size="sm" onClick={() => goAuth("founder")}>
+          <Button variant="outline" size="sm" onClick={() => goContact()}>
             Contact sales
             <ArrowRight className="h-4 w-4" />
           </Button>

@@ -6,6 +6,7 @@ import { useAppStore } from "@/lib/store";
 import { LandingPage } from "@/components/landing/LandingPage";
 import { AuthScreen } from "@/components/auth/AuthScreen";
 import { DashboardRouter } from "@/components/dashboard/DashboardRouter";
+import { ContactPage } from "@/components/landing/ContactPage";
 
 export default function Home() {
   const view = useAppStore((s) => s.view);
@@ -40,6 +41,7 @@ export default function Home() {
       {view === "landing" && <LandingPage key="landing" />}
       {view === "auth" && <AuthScreen key="auth" />}
       {view === "dashboard" && <DashboardRouter key="dashboard" />}
+      {view === "contact" && <ContactPage key="contact" />}
     </AnimatePresence>
   );
 }

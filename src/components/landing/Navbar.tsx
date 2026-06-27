@@ -7,18 +7,20 @@ import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-const navLinks = [
+const navLinks: { label: string; href: string; action?: string }[] = [
   { label: "Features", href: "#features" },
   { label: "How it works", href: "#how" },
   { label: "AI Attendance", href: "#ai-demo" },
   { label: "Pricing", href: "#pricing" },
   { label: "FAQ", href: "#faq" },
+  { label: "Contact", href: "#", action: "contact" },
 ];
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const goAuth = useAppStore((s) => s.goAuth);
+  const goContact = useAppStore((s) => s.goContact);
   const theme = useAppStore((s) => s.theme);
   const toggleTheme = useAppStore((s) => s.toggleTheme);
 
@@ -72,8 +74,14 @@ export function Navbar() {
             <nav className="hidden items-center gap-1 lg:flex">
               {navLinks.map((link) => (
                 <a
-                  key={link.href}
+                  key={link.label}
                   href={link.href}
+                  onClick={(e) => {
+                    if (link.action === "contact") {
+                      e.preventDefault();
+                      goContact();
+                    }
+                  }}
                   className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
                   {link.label}
@@ -148,9 +156,15 @@ export function Navbar() {
               <nav className="flex flex-col gap-1">
                 {navLinks.map((link) => (
                   <a
-                    key={link.href}
+                    key={link.label}
                     href={link.href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(e) => {
+                      setMobileOpen(false);
+                      if (link.action === "contact") {
+                        e.preventDefault();
+                        goContact();
+                      }
+                    }}
                     className="rounded-lg px-3 py-2.5 text-base font-medium text-foreground/90 transition-colors hover:bg-accent"
                   >
                     {link.label}

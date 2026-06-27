@@ -34,7 +34,7 @@ const sections = [
       { label: "Blog", href: "#" },
       { label: "Careers", href: "#" },
       { label: "Press kit", href: "#" },
-      { label: "Contact", href: "#" },
+      { label: "Contact", href: "#", action: "contact" },
     ],
   },
   {
@@ -110,9 +110,13 @@ export function Footer() {
                       <a
                         href={link.href}
                         onClick={(e) => {
-                          if ((link as { action?: string }).action) {
+                          const action = (link as { action?: string }).action;
+                          if (action === "contact") {
                             e.preventDefault();
-                            goAuth((link as { action: "founder" | "admin" | "teacher" | "student" }).action);
+                            useAppStore.getState().goContact();
+                          } else if (action) {
+                            e.preventDefault();
+                            goAuth(action as "founder" | "admin" | "teacher" | "student");
                           }
                         }}
                         className="text-sm text-foreground/80 transition-colors hover:text-primary"
