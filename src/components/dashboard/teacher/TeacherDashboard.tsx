@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { NotificationsPage, HomeworkPage, SessionsCard } from "../shared/ExtraPages";
+import { TeacherAttendance } from "./TeacherAttendance";
 
 export function TeacherDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
@@ -28,7 +29,7 @@ export function TeacherDashboard() {
 
   switch (page) {
     case "overview": return <Overview />;
-    case "attendance": return <AttendancePage />;
+    case "attendance": return <TeacherAttendance />;
     case "classes": return <ClassesPage />;
     case "students": return <StudentsPage />;
     case "homework": return <HomeworkPage viewer="teacher" />;
@@ -40,12 +41,21 @@ export function TeacherDashboard() {
 }
 
 function Overview() {
+  const setDashboardPage = useAppStore((s) => s.setDashboardPage);
   return (
     <div className="space-y-6">
       <PageHeader
         title={`Good morning, Dr. Anil 👋`}
         subtitle="Here's your teaching schedule and pending tasks for today."
-        action={<Button size="sm"><Camera className="h-4 w-4" />Start AI attendance</Button>}
+        action={
+          <Button
+            variant="gradient"
+            size="sm"
+            onClick={() => setDashboardPage("attendance")}
+          >
+            <Camera className="h-4 w-4" />Start AI attendance
+          </Button>
+        }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -123,17 +133,29 @@ function Overview() {
                   <div className="text-sm font-medium">{t.title}</div>
                   <div className="text-[11px] text-muted-foreground">Due {t.dueIn}</div>
                 </div>
-                <Button variant="outline" size="sm" className="h-7 px-2.5 text-xs">{t.action}</Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7 px-2.5 text-xs"
+                  onClick={() => {
+                    if (t.action === "Mark") setDashboardPage("attendance");
+                    else if (t.action === "Grade") setDashboardPage("homework");
+                    else if (t.action === "Review") setDashboardPage("reports");
+                    else toast.info(`Opening: ${t.title}`);
+                  }}
+                >
+                  {t.action}
+                </Button>
               </motion.li>
             ))}
           </ul>
-          <Button variant="outline" size="sm" className="mt-3 w-full">View all tasks</Button>
+          <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => setDashboardPage("attendance")}>View all tasks</Button>
         </DashCard>
       </div>
 
       {/* Class performance */}
       <DashCard className="p-6">
-        <SectionTitle title="Your class performance" action={<button className="text-xs text-primary hover:underline">Detailed view</button>} />
+        <SectionTitle title="Your class performance" action={<button className="text-xs text-primary hover:underline" onClick={() => setDashboardPage("reports")}>Detailed view</button>} />
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={teacherClassPerformance}>
             <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.92 0.005 230)" vertical={false} />
