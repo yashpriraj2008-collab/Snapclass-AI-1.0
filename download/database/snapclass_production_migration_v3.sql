@@ -893,7 +893,7 @@ create policy "user_profiles_select_own_or_institute"
     or public.is_founder()
     or (
       public.current_user_institute_id() = institute_id
-      and public.current_user_profile().role in ('admin', 'institute_admin')
+      and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin')
     )
   );
 
@@ -938,7 +938,7 @@ create policy "classes_modify_admin"
     public.is_founder()
     or (
       public.current_user_institute_id() = institute_id
-      and public.current_user_profile().role in ('admin', 'institute_admin', 'founder', 'super_admin')
+      and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin', 'founder', 'super_admin')
     )
   );
 
@@ -959,7 +959,7 @@ create policy "teachers_modify_admin"
     public.is_founder()
     or (
       public.current_user_institute_id() = institute_id
-      and public.current_user_profile().role in ('admin', 'institute_admin', 'founder', 'super_admin')
+      and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin', 'founder', 'super_admin')
     )
   );
 
@@ -980,7 +980,7 @@ create policy "students_modify_admin"
     public.is_founder()
     or (
       public.current_user_institute_id() = institute_id
-      and public.current_user_profile().role in ('admin', 'institute_admin', 'founder', 'super_admin')
+      and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin', 'founder', 'super_admin')
     )
   );
 
@@ -1000,7 +1000,7 @@ create policy "subjects_modify_admin"
     public.is_founder()
     or (
       public.current_user_institute_id() = institute_id
-      and public.current_user_profile().role in ('admin', 'institute_admin', 'founder', 'super_admin', 'teacher')
+      and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin', 'founder', 'super_admin', 'teacher')
     )
   );
 
@@ -1020,7 +1020,7 @@ create policy "attendance_modify_teacher"
     public.is_founder()
     or (
       public.current_user_institute_id() = institute_id
-      and public.current_user_profile().role in ('admin', 'institute_admin', 'teacher', 'founder', 'super_admin')
+      and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin', 'teacher', 'founder', 'super_admin')
     )
   );
 
@@ -1040,7 +1040,7 @@ create policy "attendance_sessions_modify_teacher"
     public.is_founder()
     or (
       public.current_user_institute_id() = institute_id
-      and public.current_user_profile().role in ('admin', 'institute_admin', 'teacher', 'founder', 'super_admin')
+      and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin', 'teacher', 'founder', 'super_admin')
     )
   );
 
@@ -1061,7 +1061,7 @@ create policy "attendance_records_modify_teacher"
     public.is_founder()
     or (
       public.current_user_institute_id() = institute_id
-      and public.current_user_profile().role in ('admin', 'institute_admin', 'teacher', 'founder', 'super_admin')
+      and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin', 'teacher', 'founder', 'super_admin')
     )
   );
 
@@ -1081,7 +1081,7 @@ create policy "teacher_assignments_modify_admin"
     public.is_founder()
     or (
       public.current_user_institute_id() = institute_id
-      and public.current_user_profile().role in ('admin', 'institute_admin', 'founder', 'super_admin')
+      and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin', 'founder', 'super_admin')
     )
   );
 
@@ -1095,7 +1095,7 @@ create policy "face_embeddings_select_restricted"
       public.is_founder()
       or (
         public.current_user_institute_id() = institute_id
-        and public.current_user_profile().role in ('admin', 'institute_admin', 'teacher', 'founder', 'super_admin')
+        and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin', 'teacher', 'founder', 'super_admin')
       )
     )
   );
@@ -1108,7 +1108,7 @@ create policy "face_embeddings_modify_restricted"
     or public.is_founder()
     or (
       public.current_user_institute_id() = institute_id
-      and public.current_user_profile().role in ('admin', 'institute_admin', 'founder', 'super_admin')
+      and (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin', 'founder', 'super_admin')
     )
   );
 
@@ -1160,7 +1160,7 @@ create policy "notifications_select_all"
 drop policy if exists "email_templates_select_admin" on public.email_templates;
 create policy "email_templates_select_admin"
   on public.email_templates for select
-  using (public.is_founder() or public.current_user_profile().role in ('admin', 'institute_admin'));
+  using (public.is_founder() or (SELECT role FROM public.current_user_profile()) in ('admin', 'institute_admin'));
 
 -- email_logs — admin read
 drop policy if exists "email_logs_select_admin" on public.email_logs;
