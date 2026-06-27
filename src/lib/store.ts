@@ -14,6 +14,7 @@ export type FounderPage =
   | "access-codes"
   | "payments"
   | "ai-usage"
+  | "leads"
   | "reports"
   | "notifications"
   | "settings";

@@ -19,6 +19,7 @@ export const founderNav: NavItem[] = [
   { label: "Subscriptions", page: "subscriptions", icon: CreditCard, badge: "142" },
   { label: "Payments", page: "payments", icon: Wallet },
   { label: "Access Codes", page: "access-codes", icon: KeyRound },
+  { label: "Leads", page: "leads", icon: Megaphone },
   { label: "AI Usage", page: "ai-usage", icon: Cpu },
   { label: "Reports", page: "reports", icon: FileText },
   { label: "Notifications", page: "notifications", icon: Bell },

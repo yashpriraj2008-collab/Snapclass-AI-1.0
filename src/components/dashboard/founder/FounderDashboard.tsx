@@ -23,7 +23,7 @@ import { CreateModal, downloadReport } from "../shared/ActionModals";
 
 export function FounderDashboard() {
   const page = useAppStore((s) => s.dashboardPage) as
-    | "overview" | "institutes" | "subscriptions" | "access-codes" | "payments" | "ai-usage" | "reports" | "notifications" | "settings";
+    | "overview" | "institutes" | "subscriptions" | "access-codes" | "payments" | "ai-usage" | "reports" | "notifications" | "settings" | "leads";
 
   switch (page) {
     case "overview": return <Overview />;
@@ -35,6 +35,7 @@ export function FounderDashboard() {
     case "reports": return <Reports />;
     case "notifications": return <NotificationsPage roleLabel="founder" />;
     case "settings": return <SettingsPage />;
+    case "leads": return <Leads />;
     default: return <Overview />;
   }
 }
@@ -44,6 +45,7 @@ export function FounderDashboard() {
 // ─────────────────────────────────────────────────────────────
 function Overview() {
   const [showCreate, setShowCreate] = useState(false);
+  const setDashboardPage = useAppStore((s) => s.setDashboardPage);
   return (
     <div className="space-y-6">
       <PageHeader
@@ -56,6 +58,32 @@ function Overview() {
           </div>
         }
       />
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {[
+          { label: "Add Institute", icon: <Building2 className="h-4 w-4" />, action: () => setShowCreate(true) },
+          { label: "Generate Code", icon: <KeyRound className="h-4 w-4" />, action: () => setDashboardPage("access-codes") },
+          { label: "View Leads", icon: <Mail className="h-4 w-4" />, action: () => setDashboardPage("leads") },
+          { label: "View Institutes", icon: <Users className="h-4 w-4" />, action: () => setDashboardPage("institutes") },
+          { label: "Reports", icon: <FileText className="h-4 w-4" />, action: () => setDashboardPage("reports") },
+        ].map((qa, i) => (
+          <motion.button
+            key={qa.label}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.05 }}
+            whileHover={{ y: -2 }}
+            onClick={qa.action}
+            className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card p-4 shadow-soft transition-shadow hover:shadow-lift"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-gradient-soft text-primary">
+              {qa.icon}
+            </div>
+            <span className="text-xs font-medium">{qa.label}</span>
+          </motion.button>
+        ))}
+      </div>
 
       {/* Metrics */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -227,14 +255,37 @@ function Overview() {
 // ─────────────────────────────────────────────────────────────
 function Institutes() {
   const [filter, setFilter] = useState<"all" | "active" | "trial" | "past_due">("all");
-  const filtered = filter === "all" ? founderInstitutes : founderInstitutes.filter((i) => i.status === filter);
+  const [institutes, setInstitutes] = useState(founderInstitutes);
+  const [editing, setEditing] = useState<typeof founderInstitutes[0] | null>(null);
+  const filtered = filter === "all" ? institutes : institutes.filter((i) => i.status === filter);
+
+  const toggleStatus = (id: string) => {
+    setInstitutes((prev) => prev.map((i) =>
+      i.id === id
+        ? { ...i, status: i.status === "active" ? "churned" : "active" }
+        : i
+    ));
+    const inst = institutes.find((i) => i.id === id);
+    toast.success(`${inst?.name} ${inst?.status === "active" ? "deactivated" : "activated"}`);
+  };
+
+  const saveEdit = (data: Record<string, string>) => {
+    if (!editing) return;
+    setInstitutes((prev) => prev.map((i) =>
+      i.id === editing.id
+        ? { ...i, name: data.name || i.name, city: data.city || i.city, plan: (data.plan as typeof i.plan) || i.plan }
+        : i
+    ));
+    toast.success(`${data.name || editing.name} updated successfully`);
+    setEditing(null);
+  };
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Institutes"
-        subtitle={`${founderInstitutes.length} total institutes • ${founderInstitutes.filter(i => i.status === "active").length} active • ${founderInstitutes.filter(i => i.status === "trial").length} on trial`}
-        action={<Button size="sm" onClick={() => toast.success("Access code generated for new institute!")}><Plus className="h-4 w-4" />Provision institute</Button>}
+        subtitle={`${institutes.length} total institutes • ${institutes.filter(i => i.status === "active").length} active • ${institutes.filter(i => i.status === "trial").length} on trial`}
+        action={<Button size="sm" onClick={() => toast.success("Provisioning form opened — generate access code for new institute")}><Plus className="h-4 w-4" />Provision institute</Button>}
       />
 
       {/* Filter tabs */}
@@ -304,12 +355,23 @@ function Institutes() {
 
             <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
               <span className="text-xs font-medium text-muted-foreground">{inst.plan} plan</span>
-              <button
-                onClick={() => toast.success(`Opening ${inst.name} details...`)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-              >
-                View <ArrowUpRight className="h-3 w-3" />
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setEditing(inst)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => toggleStatus(inst.id)}
+                  className={cn(
+                    "inline-flex items-center gap-1 text-xs font-medium hover:underline",
+                    inst.status === "active" ? "text-rose-600" : "text-emerald-600"
+                  )}
+                >
+                  {inst.status === "active" ? "Deactivate" : "Activate"}
+                </button>
+              </div>
             </div>
           </motion.div>
         ))}
@@ -322,6 +384,19 @@ function Institutes() {
           description="Try selecting a different status filter."
         />
       )}
+
+      {/* Edit Modal */}
+      <CreateModal
+        open={!!editing}
+        onClose={() => setEditing(null)}
+        title={`Edit — ${editing?.name ?? ""}`}
+        fields={[
+          { key: "name", label: "Institute Name", placeholder: editing?.name, required: true },
+          { key: "city", label: "City", placeholder: editing?.city },
+          { key: "plan", label: "Plan (Starter/Growth/Scale/Enterprise)", placeholder: editing?.plan },
+        ]}
+        onSubmit={saveEdit}
+      />
     </div>
   );
 }
@@ -442,6 +517,8 @@ function Subscriptions() {
 // ─────────────────────────────────────────────────────────────
 function AccessCodes() {
   const [copied, setCopied] = useState<string | null>(null);
+  const [codes, setCodes] = useState(accessCodes);
+
   const copy = (code: string) => {
     navigator.clipboard?.writeText(code);
     setCopied(code);
@@ -449,8 +526,16 @@ function AccessCodes() {
     setTimeout(() => setCopied(null), 1500);
   };
 
+  const copyInviteMessage = (code: string) => {
+    const msg = `You're invited to join SnapClass AI!\n\nUse access code: ${code}\n\nRegister at: https://snapclass.ai/auth\n\nSnapClass AI — AI-powered school management with face-recognition attendance.`;
+    navigator.clipboard?.writeText(msg);
+    toast.success("Invite message copied to clipboard!");
+  };
+
   const generate = () => {
-    toast.success("New access code generated: GENESIS-EDU-X7K2");
+    const newCode = `SC-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
+    setCodes((prev) => [{ code: newCode, institute: "—", status: "unused", usedBy: "—", usedAt: "—" }, ...prev]);
+    toast.success(`New access code generated: ${newCode}`);
   };
 
   return (
@@ -464,9 +549,9 @@ function AccessCodes() {
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { label: "Total codes", value: accessCodes.length, icon: <KeyRound className="h-4 w-4" /> },
-          { label: "Used", value: accessCodes.filter(c => c.status === "used").length, icon: <CheckCircle2 className="h-4 w-4" /> },
-          { label: "Available", value: accessCodes.filter(c => c.status === "unused").length, icon: <Plus className="h-4 w-4" /> },
+          { label: "Total codes", value: codes.length, icon: <KeyRound className="h-4 w-4" /> },
+          { label: "Used", value: codes.filter(c => c.status === "used").length, icon: <CheckCircle2 className="h-4 w-4" /> },
+          { label: "Available", value: codes.filter(c => c.status === "unused").length, icon: <Plus className="h-4 w-4" /> },
         ].map((s, i) => (
           <motion.div
             key={s.label}
@@ -492,7 +577,7 @@ function AccessCodes() {
           <SectionTitle title="All access codes" />
         </div>
         <div className="divide-y divide-border">
-          {accessCodes.map((c, i) => (
+          {codes.map((c, i) => (
             <motion.div
               key={c.code}
               initial={{ opacity: 0, y: 8 }}
@@ -512,6 +597,12 @@ function AccessCodes() {
                     aria-label="Copy code"
                   >
                     {copied === c.code ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                  </button>
+                  <button
+                    onClick={() => copyInviteMessage(c.code)}
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    Copy invite
                   </button>
                 </div>
                 <div className="truncate text-xs text-muted-foreground">
@@ -644,6 +735,112 @@ function SettingsPage() {
       </DashCard>
 
       <SessionsCard />
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Leads — Contact message management
+// ─────────────────────────────────────────────────────────────
+function Leads() {
+  const [leads, setLeads] = useState([
+    { id: "l1", name: "Naresh Kumar", institute: "Sunrise Coaching Centre", email: "naresh@gmail.com", phone: "+91 98765 43210", inquiry_type: "Book a Demo", student_count: "50-200", subject: "Want to see AI attendance demo", message: "We have 150 students and want to automate attendance. Can you show us a demo?", status: "new", created_at: "2026-06-25", preferred_contact: "WhatsApp" },
+    { id: "l2", name: "Priya Sharma", institute: "Delhi Public School", email: "priya@dps.edu", phone: "+91 99876 54321", inquiry_type: "Pricing", student_count: "1000+", subject: "Pricing for 2000 students", message: "We have 2000 students across 3 branches. What's the best plan for us?", status: "contacted", created_at: "2026-06-24", preferred_contact: "Phone call" },
+    { id: "l3", name: "Rajesh Mehta", institute: "Bright Future Classes", email: "rajesh@brightfuture.in", phone: "+91 98111 22233", inquiry_type: "Technical Support", student_count: "Under 50", subject: "FaceID not working on tablet", message: "The AI attendance camera doesn't open on our Samsung tablet.", status: "new", created_at: "2026-06-26", preferred_contact: "Email" },
+    { id: "l4", name: "Sunita Reddy", institute: "Apex Academy", email: "sunita@apex.edu", phone: "+91 90000 11111", inquiry_type: "Partnership", student_count: "200-1000", subject: "Partnership opportunity", message: "We're a chain of 5 schools interested in a long-term partnership.", status: "closed", created_at: "2026-06-20", preferred_contact: "WhatsApp" },
+    { id: "l5", name: "Mohammed Ali", institute: "Faizan Classes", email: "ali@faizan.in", phone: "+91 88888 99999", inquiry_type: "General Question", student_count: "50-200", subject: "GST invoice question", message: "Do you provide GST invoices for the subscription payments?", status: "spam", created_at: "2026-06-18", preferred_contact: "Email" },
+  ]);
+
+  const [filter, setFilter] = useState<"all" | "new" | "contacted" | "closed" | "spam">("all");
+  const filtered = filter === "all" ? leads : leads.filter((l) => l.status === filter);
+
+  const counts = {
+    new: leads.filter((l) => l.status === "new").length,
+    contacted: leads.filter((l) => l.status === "contacted").length,
+    closed: leads.filter((l) => l.status === "closed").length,
+    spam: leads.filter((l) => l.status === "spam").length,
+  };
+
+  const updateStatus = (id: string, status: string) => {
+    setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, status } : l)));
+    toast.success(`Lead marked as ${status}`);
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Leads" subtitle={`${leads.length} total leads • ${counts.new} new • ${counts.contacted} contacted`} />
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { label: "New", value: counts.new, color: "text-indigo-600", bg: "bg-indigo-500/10" },
+          { label: "Contacted", value: counts.contacted, color: "text-amber-600", bg: "bg-amber-500/10" },
+          { label: "Closed", value: counts.closed, color: "text-emerald-600", bg: "bg-emerald-500/10" },
+          { label: "Spam", value: counts.spam, color: "text-rose-600", bg: "bg-rose-500/10" },
+        ].map((s) => (
+          <div key={s.label} className={cn("rounded-xl border border-border p-4 text-center", s.bg)}>
+            <div className={cn("text-2xl font-semibold tabular-nums", s.color)}>{s.value}</div>
+            <div className="text-xs text-muted-foreground">{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Filter tabs */}
+      <div className="flex gap-2 overflow-x-auto scrollbar-thin">
+        {[
+          { k: "all", label: "All" },
+          { k: "new", label: `New (${counts.new})` },
+          { k: "contacted", label: `Contacted (${counts.contacted})` },
+          { k: "closed", label: `Closed (${counts.closed})` },
+          { k: "spam", label: `Spam (${counts.spam})` },
+        ].map((t) => (
+          <button key={t.k} onClick={() => setFilter(t.k as typeof filter)} className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all", filter === t.k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Leads list */}
+      <div className="space-y-3">
+        {filtered.length === 0 ? (
+          <EmptyState icon={<Mail className="h-5 w-5" />} title="No leads found" description="Leads from the contact form will appear here." />
+        ) : (
+          filtered.map((lead, i) => (
+            <motion.div key={lead.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-gradient-soft text-primary">
+                    <Mail className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-semibold">{lead.name}</h3>
+                      <StatusBadge status={lead.status === "new" ? "invited" : lead.status === "contacted" ? "in_progress" : lead.status === "closed" ? "completed" : "churned"} />
+                    </div>
+                    <p className="text-xs text-muted-foreground">{lead.institute} • {lead.email} • {lead.phone}</p>
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">{lead.inquiry_type}</span>
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">{lead.student_count} students</span>
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">Prefers: {lead.preferred_contact}</span>
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">{lead.created_at}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 rounded-lg border border-border bg-background/40 p-3">
+                <div className="text-xs font-semibold text-muted-foreground">Subject: {lead.subject}</div>
+                <p className="mt-1 text-xs text-foreground/80">{lead.message}</p>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {lead.status !== "contacted" && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => updateStatus(lead.id, "contacted")}>Mark Contacted</Button>}
+                {lead.status !== "closed" && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => updateStatus(lead.id, "closed")}>Mark Closed</Button>}
+                {lead.status !== "spam" && <Button size="sm" variant="ghost" className="h-7 text-xs text-rose-600" onClick={() => updateStatus(lead.id, "spam")}>Mark Spam</Button>}
+                <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => toast.info(`Composing email to ${lead.email}...`)}><Mail className="h-3 w-3" /> Reply</Button>
+              </div>
+            </motion.div>
+          ))
+        )}
+      </div>
     </div>
   );
 }
